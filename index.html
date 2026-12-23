@@ -2,13 +2,13 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>활짝웃기</title>
 <meta name="claude:search" content="활짝웃기. 하루 한 번 10초 동안 웃으면 그날의 꽃이 피어 달력 정원에 심기는 습관 앱. 카메라가 웃는 정도를 읽고, 카메라 없이 손으로도 피울 수 있다. 한 주 목표를 채우면 황금 꽃이 핀다. Smile habit tracker, daily flower garden.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="하루 10초 웃으면 그날의 꽃이 피어요.">
 <meta property="og:type" content="website"><meta property="og:title" content="활짝웃기"><meta property="og:description" content="하루 10초 웃으면 그날의 꽃이 피어요."><meta property="og:url" content="https://jinsky90.github.io/smile/"><meta property="og:image" content="https://jinsky90.github.io/smile/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="apple-mobile-web-app-title" content="활짝웃기"><meta name="theme-color" content="#17595f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
-:root{color-scheme:light;--ink:#3a1230;--pink:#c9184f;--soft:#fbdde7;--leaf:#14524a}
+:root{--t:env(safe-area-inset-top,0px);color-scheme:light;--ink:#3a1230;--pink:#c9184f;--soft:#fbdde7;--leaf:#14524a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}body{height:100dvh}button,a,input,select{touch-action:manipulation}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
@@ -20,16 +20,19 @@ button.sub,.btn{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.6}
 :focus-visible{outline:3px solid #1f7a78;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 홈 화면에서 열면 노치 아래로 여유를 둔다 */
+@media (display-mode:standalone){:root{--t:calc(env(safe-area-inset-top,0px) + 12px)}}
+#v-garden,#v-habit{border-top:var(--t) solid transparent}
 #scene{position:relative;flex:1 1 0;min-height:290px;background:#1f7a78}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%}
-#scene h1{position:absolute;left:20px;top:14px;margin:0;font-size:34px;line-height:1.05;color:#fff}
-#wk{position:absolute;left:20px;top:54px;margin:0;color:#fff;font-size:16px}
-#face{position:absolute;right:16px;top:14px;width:92px;height:92px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:4px solid #fff;background:#123}
+#scene h1{position:absolute;left:20px;top:calc(14px + var(--t));margin:0;font-size:34px;line-height:1.05;color:#fff}
+#wk{position:absolute;left:20px;top:calc(54px + var(--t));margin:0;color:#fff;font-size:16px}
+#face{position:absolute;right:16px;top:calc(14px + var(--t));width:92px;height:92px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:4px solid #fff;background:#123}
 #say{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center}
 #say span{display:inline-block;background:#fff;border-radius:22px;padding:8px 18px;font-size:17px;word-break:keep-all}
 .card{background:#fff;border-radius:22px;padding:12px 18px;text-align:center;word-break:keep-all}.card strong{display:block;font:26px/1.2 Jua,sans-serif}.card em{display:inline-block;font-style:normal;font-size:14px;background:#ffe27a;border-radius:10px;padding:0 10px;margin-bottom:4px}.card p{margin:2px 0}.card .n{color:var(--pink)}
 #card{position:absolute;left:16px;right:16px;bottom:12px;max-width:420px;margin:auto}
-#inapp{position:absolute;left:16px;right:16px;top:92px;margin:0;background:#ffe27a;border-radius:16px;padding:10px 14px;text-align:center;font-size:15px;word-break:keep-all}#inapp a{color:var(--ink);font-weight:700;display:inline-block;padding:4px}
+#inapp{position:absolute;left:16px;right:16px;top:calc(92px + var(--t));margin:0;background:#ffe27a;border-radius:16px;padding:10px 14px;text-align:center;font-size:15px;word-break:keep-all}#inapp a{color:var(--ink);font-weight:700;display:inline-block;padding:4px}
 #bar{height:8px;background:var(--soft)}#bar i{display:block;height:100%;width:0;background:var(--pink)}
 .pad{padding:14px 20px;width:100%;max-width:600px;margin:auto;flex:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
@@ -76,7 +79,7 @@ small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:
 details{margin:4px 0 14px}summary{min-height:44px;line-height:44px;cursor:pointer}
 dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px 0 14px}dt,dd{margin:0}dd{font:20px Jua,sans-serif;color:var(--pink);text-align:right}
 dialog{border:0;border-radius:26px;padding:20px;width:min(340px,calc(100vw - 40px));background:#fff;color:var(--ink);text-align:center}dialog::backdrop{background:#0b2f24b3}
-#hdlg{position:fixed;inset:auto 0 76px;margin:auto;z-index:9;box-shadow:0 0 0 999px #0b2f24b3}
+#hdlg{position:fixed;inset:auto 0 calc(76px + env(safe-area-inset-bottom,0px));margin:auto;z-index:9;box-shadow:0 0 0 999px #0b2f24b3}
 #hsteps{text-align:left;margin:0 0 16px;padding-left:24px;word-break:keep-all}#hsteps li{margin:8px 0}
 #pimg{width:100%;border-radius:16px;display:block}#ptxt{margin:10px 0;font-size:15px;word-break:keep-all}
 dialog svg{width:190px;height:190px;background:#d9f2dd;border-radius:50%;padding:14px}dialog .card{padding:0;margin:10px 0 16px}dialog button{width:100%}
@@ -194,7 +197,7 @@ function draw(t){
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
  g.setTransform(d,0,0,d,0,0);const b=bloom;
  let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,col('#17595f','#1c8fb0',b));sky.addColorStop(1,col('#3a8f86','#ffd86b',b));g.fillStyle=sky;g.fillRect(0,0,w,h);
- const R=Math.min(w*.40,h*.32),cx=w/2,cy=h*($('card').hidden?.49:.42)+R*.12;
+ const R=Math.min(w*.40,h*.32),cx=w/2,cy=h*($('card').hidden?.49:.42)+R*.12+topGap*.5;
  g.fillStyle=`rgba(255,236,150,${.10+.22*b})`;for(const s of[1.15,1.5,1.95]){g.beginPath();g.arc(cx,cy,R*s*mix(.6,1,b),0,7);g.fill()}
  hill(w,h,h*.80,10,1,col('#1d6a5c','#5fb56a',b));hill(w,h,h*.88,8,3.2,col('#14524a','#2f8f55',b));
  const sway=still?0:Math.sin(t*.9)*R*.03,hx=cx+sway;
@@ -215,6 +218,7 @@ function draw(t){
   bits=bits.filter(p=>p.l>0);for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.l-=.009;g.globalAlpha=clamp(p.l);g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fillStyle='#fff3b0';g.fill()}g.globalAlpha=1}
 }
 
+let topGap=0;const gap=()=>{topGap=Math.max(0,$('top').offsetTop-14)||topGap};addEventListener('resize',gap);
 let last=0;
 function frame(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;
  const k=S.set.spd*(target>bloom?1:.45);bloom+=(target-bloom)*(1-Math.exp(-k*dt));
@@ -414,7 +418,7 @@ let sure=0;$('wipe').onclick=async e=>{const b=e.target;if(!sure){sure=1;b.textC
  sure=0;b.disabled=true;try{await chain;if(store){const s=await store.get();for(const d of s.docs)await store.doc(d.id).delete()}S=blank();S.set.salt=dev;others={};keep();fields();idle();render();where();b.textContent=store&&synced?'모두 지웠어요':'이 기기 기록만 지웠어요'}catch(x){console.error(x);b.textContent='지우지 못했어요. 다시 눌러주세요'}b.disabled=false};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='today'&&(mode||stream)){release();idle()}
  document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));for(const v of['today','garden','habit'])$('v-'+v).hidden=v!==b.dataset.v;if(b.dataset.v==='garden')shown=tDay().slice(0,7);render()});
-unpack();fields();idle();render();where();
+unpack();fields();idle();gap();render();where();
 try{if(sessionStorage.getItem('ask')){mark(0);say('카메라를 허용했다면 시작을 한 번 더 눌러주세요')}}catch{}
 if(inapp){$('inapp').hidden=false;const u=location.href.split('#')[0];
  if(/KAKAOTALK/i.test(UA))$('ext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
