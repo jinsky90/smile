@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="하루 10초 웃으면 그날의 꽃이 피어요.">
 <meta property="og:type" content="website"><meta property="og:title" content="활짝웃기"><meta property="og:description" content="하루 10초 웃으면 그날의 꽃이 피어요."><meta property="og:url" content="https://jinsky90.github.io/smile/"><meta property="og:image" content="https://jinsky90.github.io/smile/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="apple-mobile-web-app-title" content="활짝웃기"><meta name="theme-color" content="#17595f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#17595f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{--t:env(safe-area-inset-top,0px);color-scheme:light;--ink:#3a1230;--pink:#c9184f;--soft:#fbdde7;--leaf:#14524a}
@@ -37,7 +37,7 @@ button:disabled{opacity:.6}
 .pad{padding:14px 20px;width:100%;max-width:600px;margin:auto;flex:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink)}
-#plan,#home{width:100%;margin-top:10px}
+#plan{width:100%;margin-top:10px}
 small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:keep-all;text-wrap:balance}
 </style></head><body>
 <main id="v-today" class="view"><div id="scene"><canvas id="c" role="img" aria-label="웃는 정도에 따라 피는 꽃"></canvas>
@@ -47,7 +47,7 @@ small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:
 <div id="bar" role="progressbar" aria-label="웃은 시간" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
 <div class="pad"><label id="handrow" hidden>밀어서 꽃을 피워주세요<input id="amt" type="range" min="0" max="100" value="0"></label>
 <div class="btns"><button id="go">오늘의 웃음 시작</button><button id="hand" class="sub">손으로 피우기</button><button id="stop" class="sub" hidden>그만하기</button></div>
-<button id="home" class="sub" hidden>홈 화면에 내 정원 두기</button><button id="plan" class="sub" hidden>내일은 언제 웃을까요?</button><small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
+<button id="plan" class="sub" hidden>내일은 언제 웃을까요?</button><small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
 <style>
 #v-garden{background:#2f8f55;color:#fff}
 #v-garden .pad{margin-top:0}
@@ -79,8 +79,6 @@ small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:
 details{margin:4px 0 14px}summary{min-height:44px;line-height:44px;cursor:pointer}
 dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px 0 14px}dt,dd{margin:0}dd{font:20px Jua,sans-serif;color:var(--pink);text-align:right}
 dialog{border:0;border-radius:26px;padding:20px;width:min(340px,calc(100vw - 40px));background:#fff;color:var(--ink);text-align:center}dialog::backdrop{background:#0b2f24b3}
-#hdlg{position:fixed;inset:auto 0 calc(76px + env(safe-area-inset-bottom,0px));margin:auto;z-index:9;box-shadow:0 0 0 999px #0b2f24b3}
-#hsteps{text-align:left;margin:0 0 16px;padding-left:24px;word-break:keep-all}#hsteps li{margin:8px 0}
 #pimg{width:100%;border-radius:16px;display:block}#ptxt{margin:10px 0;font-size:15px;word-break:keep-all}
 dialog svg{width:190px;height:190px;background:#d9f2dd;border-radius:50%;padding:14px}dialog .card{padding:0;margin:10px 0 16px}dialog button{width:100%}
 nav{flex:none;display:flex;background:#fff;border-top:1px solid #f0cfda;padding-bottom:env(safe-area-inset-bottom)}
@@ -103,11 +101,9 @@ nav button{flex:1;background:none;color:var(--ink);border-radius:0;font-size:18p
 <div class="f"><label for="spd">꽃 반응 속도</label><input id="spd" type="range" min="1" max="10" value="4"></div>
 <div class="f"><label for="dbg">점수 보기</label><input id="dbg" type="checkbox"></div>
 </details>
-<button id="home2" class="sub" hidden style="width:100%;margin-bottom:10px">홈 화면에 내 정원 두기</button>
 <div class="btns"><button id="wipe" class="sub">기록 모두 지우기</button></div>
 </div></section>
 <dialog id="dlg" aria-label="꽃 정보"><div id="dpic"></div><div id="dinfo" class="card"></div><button id="dx">닫기</button></dialog>
-<dialog id="hdlg" aria-label="홈 화면에 추가하기"><div class="card"><strong>홈 화면에 내 정원 두기</strong><p>지금까지 심은 꽃도 함께 옮겨가요.</p></div><ol id="hsteps"></ol><button id="hx">닫기</button></dialog>
 <dialog id="pic" aria-label="정원 그림"><img id="pimg" alt="이 달의 정원 그림"><p id="ptxt"></p><div class="btns"><button id="psave">저장</button><button id="px" class="sub">닫기</button></div></dialog>
 <nav aria-label="화면"><button data-v="today" aria-current="page">오늘</button><button data-v="garden">정원</button><button data-v="habit">습관</button></nav>
 <script src="habit.js"></script>
@@ -120,7 +116,7 @@ let target=.06,bloom=.06,live=false,stream=null,run=0;
 const say=t=>{$('card').hidden=true;$('say').hidden=false;if($('msg').textContent!==t)$('msg').textContent=t};
 
 /* ---------- 기록: 먼저 이 기기에 쓰고, 되면 내 계정에도 저장 ---------- */
-const LS='smile-v2',blank=()=>({days:{},set:{anchor:'',time:'08:30',goal:5,spd:4,dbg:false,test:false,home:false,salt:''},cnt:{},pend:[]});
+const LS='smile-v2',blank=()=>({days:{},set:{anchor:'',time:'08:30',goal:5,spd:4,dbg:false,test:false,salt:''},cnt:{},pend:[]});
 let S=blank(),store=null,dev='d'+Math.random().toString(36).slice(2,10),others={},synced=false;
 try{const o=JSON.parse(localStorage.getItem(LS));if(o)S={...S,...o,set:{...S.set,...o.set}};dev=localStorage.getItem('smile-dev')||dev;localStorage.setItem('smile-dev',dev)}catch{}
 if(!S.set.salt)S.set.salt=dev;let localOk=true;const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{localOk=false}};
@@ -250,7 +246,6 @@ function score(m,z){const shape=clamp(((m.w-z.w)/.16+(m.r-z.r)/.09)/2),happy=cla
 /* ---------- 오늘의 10초 ---------- */
 const NEED=10,LOST=15,REST={1:.3,2:.6,3:1};
 const TIPS=['가장 최근에 크게 웃었던 순간을 떠올려보세요','좋아하는 사람 얼굴을 떠올려보세요','눈까지 같이 웃어보세요','오늘 고마웠던 일을 하나 떠올려보세요','어릴 때 제일 웃겼던 친구를 떠올려보세요','거울 보듯 나에게 웃어주세요','웃긴 표정을 한 번 짓고 시작해보세요'];
-const standalone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,canHome=!window.claude&&!standalone&&!/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps/i.test(UA)&&(/iPhone|iPad|iPod|Android/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
 const inapp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps/i.test(UA);
 let mode=null,sum=[],got=0,lostFor=0,prevT=0;
 const bar=v=>{$('bar').firstElementChild.style.width=v*100+'%';$('bar').setAttribute('aria-valuenow',Math.round(v*NEED))};
@@ -259,13 +254,13 @@ function idle(text,planted){
  const t=tDay(),d=S.days[t],left=S.set.goal-H.count(S.days,t);kind=d?.gold?GOLD:KINDS[H.kindOf(S.days,t,S.set.salt)];
  target=d?REST[d.stage]:.06;bar(d?1:0);
  $('go').hidden=$('hand').hidden=false;$('go').disabled=false;$('stop').hidden=$('handrow').hidden=true;
- $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';$('home').hidden=!d||!canHome||S.set.home;$('plan').hidden=!d||!!S.set.anchor||!$('home').hidden;$('note').textContent='영상은 이 기기 안에서만 처리하고 저장하지 않아요.';
+ $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';$('plan').hidden=!d||!!S.set.anchor;$('note').textContent='영상은 이 기기 안에서만 처리하고 저장하지 않아요.';
  const n=H.count(S.days,t),fresh=!Object.keys(S.days).length;$('top').hidden=$('wk').hidden=false;
  $('top').textContent=fresh?'활짝웃기':`이번 주 ${n}송이`;$('wk').textContent=fresh?'하루 10초, 웃으면 꽃이 피어요':left>0?`목표까지 ${left}송이`:'목표를 채웠어요';
  say(text||(!d&&H.RARE.includes(H.kindOf(S.days,t,S.set.salt))?'희귀한 봉오리가 맺혔어요. 웃을 때까지 기다릴게요':d?'오늘 꽃은 심었어요. 내일 또 만나요':S.set.anchor?`${S.set.anchor} 10초, 웃어볼까요?`:'준비되면 시작을 눌러주세요'))
  if(d&&(!text||planted)){info($('card'),t,d,text||'내일 또 만나요');$('card').hidden=false;$('say').hidden=true}}
 function begin(m){mode=m;sum=[];got=0;lostFor=0;prevT=performance.now();target=0;bar(0);kind=KINDS[H.kindOf(S.days,tDay(),S.set.salt)];
- $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=$('plan').hidden=$('home').hidden=$('inapp').hidden=true;$('note').textContent='10초 남았어요';tick('start')}
+ $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=$('plan').hidden=$('inapp').hidden=true;$('note').textContent='10초 남았어요';tick('start')}
 function release(){live=live0=false;run++;mode=null;stream?.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true}
 function step(v,seen){ /* v: 0~1, seen: 얼굴이 보이거나 손으로 밀고 있음 */
  const now=performance.now(),dt=Math.min(1.5,(now-prevT)/1000);prevT=now;target=v;
@@ -392,33 +387,16 @@ $('psave').onclick=async()=>{const name=`활짝웃기-${shown}.png`;try{
   if(window.claude){const d=await window.claude.use('downloads');if(!d)throw Error('none');await d.save({filename:name,data:shot})}
   else{const f=new File([shot],name,{type:'image/png'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=shotUrl;a.download=name;a.click()}}
   $('ptxt').textContent='저장했어요.'}catch(x){if(x?.name!=='AbortError')$('ptxt').textContent='여기서는 바로 저장할 수 없어요. 그림을 길게 누르거나 오른쪽 클릭해 저장해 주세요.'}};
-/* 아이폰은 홈 화면 앱과 Safari의 저장 공간이 다르다. 안내를 띄운 동안만 기록을 주소 뒤(#g=)에 실어 아이콘에 담고, 처음 열 때 풀어 넣는다. # 뒤는 서버로 가지 않는다 */
-const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const bare=()=>location.pathname+location.search;
-function openHome(){const ks=Object.keys(S.days).sort().slice(-62);try{history.replaceState(null,'',bare()+'#g='+pack({days:Object.fromEntries(ks.map(k=>[k,S.days[k]])),set:{...S.set,home:true},cnt:S.cnt}))}catch(e){console.warn(e)}
- $('hsteps').innerHTML=(/Android/.test(UA)?['브라우저의 <b>메뉴(점 세 개)</b>를 눌러요','<b>홈 화면에 추가</b>를 골라요','이제부터 홈 화면의 꽃 아이콘으로 열어요']:['<b>공유 버튼</b>(네모에서 화살표가 나온 모양)을 눌러요. 안 보이면 점 세 개 메뉴 안에 있어요','아래로 내려 <b>홈 화면에 추가</b>를 골라요','이제부터 홈 화면의 꽃 아이콘으로만 열어요']).map(x=>`<li>${x}</li>`).join('');
- $('hdlg').show();tick('home')}
-function closeHome(){$('hdlg').close();try{history.replaceState(null,'',bare())}catch{}S.set.home=true;save('settings');if(!mode&&!stream)idle()}
-$('home').onclick=$('home2').onclick=openHome;$('hx').onclick=closeHome;$('home2').hidden=!canHome;
-function unpack(){const m=/^#g=([\w-]+)$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',bare())}catch{}
- try{if(localStorage.getItem('smile-in')||Object.keys(S.days).length)return;
-  const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),q=o.set||{};
-  for(const k in o.days||{}){const v=o.days[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>tDay()||![1,2,3].includes(v?.stage))continue;
-   S.days[k]={stage:v.stage,mode:v.mode==='hand'?'hand':'cam',gold:v.gold===true,...(Object.hasOwn(KINDS,v.kind)?{kind:v.kind}:{}),...(Number.isFinite(v.avg)&&Number.isFinite(v.top)?{avg:v.avg,top:v.top}:{})}}
-  if([...$('anchor').options].some(x=>x.value===q.anchor||x.text===q.anchor))S.set.anchor=q.anchor;if(/^\d\d:\d\d$/.test(q.time))S.set.time=q.time;if([3,5,7].includes(q.goal))S.set.goal=q.goal;
-  if(q.spd>=1&&q.spd<=10)S.set.spd=+q.spd;S.set.test=q.test===true;S.set.home=true;if(/^\w{1,20}$/.test(q.salt))S.set.salt=q.salt;
-  for(const k in o.cnt||{})if(/^[a-zA-Z]{1,10}$/.test(k)&&Number.isFinite(o.cnt[k]))S.cnt[k]=o.cnt[k];
-  S.cnt.homeIn=1;localStorage.setItem('smile-in','1');keep()}catch(e){console.warn('unpack',e)}}
 $('px').onclick=()=>$('pic').close();
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 $('copy').onclick=async e=>{const s=H.stats(S.days,S.set.goal,tDay()),c=counts(),hands=Object.values(S.days).filter(d=>d.mode==='hand').length;
- const text=['활짝웃기 요약',`심은 날 ${s.total}일 (손으로 ${hands}일)`,`하루라도 웃은 지난 주 ${s.weeks}주 중 목표 달성 ${s.hit}주 (목표 ${S.set.goal}일)`,`다음 날 ${yn(s.d1)}, 7일째 ${yn(s.d7)}, 30일째 ${yn(s.d30)}`,`쉼 ${s.rests}번 중 이틀 안에 복귀 ${s.back}번`,`카메라 허용 ${c.camOk||0}/${c.camAsk||0}, 완료 ${c.done||0}/${c.start||0}, 인식 실패 ${c.fail||0}`,`루틴 정함 ${S.set.anchor?'예':'아니요'}, 알림 넣음 ${c.remind?'예':'아니요'}, 그림 만듦 ${c.shot||0}번, 홈 화면 ${standalone||c.homeIn?'사용':c.home?'안내 봄':'아니요'}`,...(S.set.test?['점수 평균/최고: '+(Object.keys(S.days).sort().filter(k=>'avg'in S.days[k]).slice(-14).map(k=>S.days[k].avg+'/'+S.days[k].top).join(', ')||'없음')]:[])].join('\n');
+ const text=['활짝웃기 요약',`심은 날 ${s.total}일 (손으로 ${hands}일)`,`하루라도 웃은 지난 주 ${s.weeks}주 중 목표 달성 ${s.hit}주 (목표 ${S.set.goal}일)`,`다음 날 ${yn(s.d1)}, 7일째 ${yn(s.d7)}, 30일째 ${yn(s.d30)}`,`쉼 ${s.rests}번 중 이틀 안에 복귀 ${s.back}번`,`카메라 허용 ${c.camOk||0}/${c.camAsk||0}, 완료 ${c.done||0}/${c.start||0}, 인식 실패 ${c.fail||0}`,`루틴 정함 ${S.set.anchor?'예':'아니요'}, 알림 넣음 ${c.remind?'예':'아니요'}, 그림 만듦 ${c.shot||0}번`,...(S.set.test?['점수 평균/최고: '+(Object.keys(S.days).sort().filter(k=>'avg'in S.days[k]).slice(-14).map(k=>S.days[k].avg+'/'+S.days[k].top).join(', ')||'없음')]:[])].join('\n');
  try{await navigator.clipboard.writeText(text);e.target.textContent='복사했어요'}catch{e.target.textContent='복사하지 못했어요'}setTimeout(()=>e.target.textContent='요약 복사',2000)};
 let sure=0;$('wipe').onclick=async e=>{const b=e.target;if(!sure){sure=1;b.textContent='정말 지울까요? 되돌릴 수 없어요';setTimeout(()=>{sure=0;if(b.textContent.startsWith('정말'))b.textContent='기록 모두 지우기'},4000);return}
  sure=0;b.disabled=true;try{await chain;if(store){const s=await store.get();for(const d of s.docs)await store.doc(d.id).delete()}S=blank();S.set.salt=dev;others={};keep();fields();idle();render();where();b.textContent=store&&synced?'모두 지웠어요':'이 기기 기록만 지웠어요'}catch(x){console.error(x);b.textContent='지우지 못했어요. 다시 눌러주세요'}b.disabled=false};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='today'&&(mode||stream)){release();idle()}
  document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));for(const v of['today','garden','habit'])$('v-'+v).hidden=v!==b.dataset.v;if(b.dataset.v==='garden')shown=tDay().slice(0,7);render()});
-unpack();fields();idle();gap();render();where();
+fields();idle();gap();render();where();
 try{if(sessionStorage.getItem('ask')){mark(0);say('카메라를 허용했다면 시작을 한 번 더 눌러주세요')}}catch{}
 if(inapp){$('inapp').hidden=false;const u=location.href.split('#')[0];
  if(/KAKAOTALK/i.test(UA))$('ext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
