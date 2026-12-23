@@ -37,7 +37,9 @@ button:disabled{opacity:.6}
 .pad{padding:14px 20px;width:100%;max-width:600px;margin:auto;flex:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink)}
-#plan{width:100%;margin-top:10px}
+#next p{margin:0}#tease{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:17px;word-break:keep-all}#bud svg{display:block;width:34px;height:34px;background:#d9f2dd;border-radius:50%;padding:3px}
+#when p{font-size:14px;text-align:center;word-break:keep-all;text-wrap:balance}#times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}#times a{background:var(--soft);color:var(--ink);border-radius:18px;text-decoration:none;text-align:center;padding:6px 2px;font:18px/1.2 Jua,sans-serif;min-height:48px}#times b{display:block;font-weight:400;font-size:14px}.links{display:flex;justify-content:center;gap:16px}.links button{min-height:44px;background:none;color:var(--ink);font:15px "Gowun Dodum",sans-serif;text-decoration:underline}#next:not([hidden])+small{display:none}
+#next{margin-top:4px}
 small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:keep-all;text-wrap:balance}
 </style></head><body>
 <main id="v-today" class="view"><div id="scene"><canvas id="c" role="img" aria-label="웃는 정도에 따라 피는 꽃"></canvas>
@@ -47,7 +49,8 @@ small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:
 <div id="bar" role="progressbar" aria-label="웃은 시간" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
 <div class="pad"><label id="handrow" hidden>밀어서 꽃을 피워주세요<input id="amt" type="range" min="0" max="100" value="0"></label>
 <div class="btns"><button id="go">오늘의 웃음 시작</button><button id="hand" class="sub">손으로 피우기</button><button id="stop" class="sub" hidden>그만하기</button></div>
-<button id="plan" class="sub" hidden>내일은 언제 웃을까요?</button><small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
+<div id="next" hidden><p id="tease"><span id="bud"></span><span id="ttext"></span></p>
+<div id="when" hidden><p>언제 만날까요? 누르면 캘린더에 매일 알림을 넣어요.</p><div id="times"></div><div class="links"><button id="other">다른 시각</button><button id="again">한 번 더 웃기</button></div></div></div><small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
 <style>
 #v-garden{background:#2f8f55;color:#fff}
 #v-garden .pad{margin-top:0}
@@ -116,7 +119,7 @@ let target=.06,bloom=.06,live=false,stream=null,run=0;
 const say=t=>{$('card').hidden=true;$('say').hidden=false;if($('msg').textContent!==t)$('msg').textContent=t};
 
 /* ---------- 기록: 먼저 이 기기에 쓰고, 되면 내 계정에도 저장 ---------- */
-const LS='smile-v2',blank=()=>({days:{},set:{anchor:'',time:'08:30',goal:5,spd:4,dbg:false,test:false,salt:''},cnt:{},pend:[]});
+const LS='smile-v2',blank=()=>({days:{},set:{anchor:'',time:'08:30',goal:5,spd:4,dbg:false,test:false,rem:false,salt:''},cnt:{},pend:[]});
 let S=blank(),store=null,dev='d'+Math.random().toString(36).slice(2,10),others={},synced=false;
 try{const o=JSON.parse(localStorage.getItem(LS));if(o)S={...S,...o,set:{...S.set,...o.set}};dev=localStorage.getItem('smile-dev')||dev;localStorage.setItem('smile-dev',dev)}catch{}
 if(!S.set.salt)S.set.salt=dev;let localOk=true;const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{localOk=false}};
@@ -254,13 +257,13 @@ function idle(text,planted){
  const t=tDay(),d=S.days[t],left=S.set.goal-H.count(S.days,t);kind=d?.gold?GOLD:KINDS[H.kindOf(S.days,t,S.set.salt)];
  target=d?REST[d.stage]:.06;bar(d?1:0);
  $('go').hidden=$('hand').hidden=false;$('go').disabled=false;$('stop').hidden=$('handrow').hidden=true;
- $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';$('plan').hidden=!d||!!S.set.anchor;$('note').textContent='영상은 이 기기 안에서만 처리하고 저장하지 않아요.';
+ $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';$('next').hidden=!d;if(d)teaser(t);$('note').textContent='영상은 이 기기 안에서만 처리하고 저장하지 않아요.';
  const n=H.count(S.days,t),fresh=!Object.keys(S.days).length;$('top').hidden=$('wk').hidden=false;
  $('top').textContent=fresh?'활짝웃기':`이번 주 ${n}송이`;$('wk').textContent=fresh?'하루 10초, 웃으면 꽃이 피어요':left>0?`목표까지 ${left}송이`:'목표를 채웠어요';
  say(text||(!d&&H.RARE.includes(H.kindOf(S.days,t,S.set.salt))?'희귀한 봉오리가 맺혔어요. 웃을 때까지 기다릴게요':d?'오늘 꽃은 심었어요. 내일 또 만나요':S.set.anchor?`${S.set.anchor} 10초, 웃어볼까요?`:'준비되면 시작을 눌러주세요'))
  if(d&&(!text||planted)){info($('card'),t,d,text||'내일 또 만나요');$('card').hidden=false;$('say').hidden=true}}
 function begin(m){mode=m;sum=[];got=0;lostFor=0;prevT=performance.now();target=0;bar(0);kind=KINDS[H.kindOf(S.days,tDay(),S.set.salt)];
- $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=$('plan').hidden=$('inapp').hidden=true;$('note').textContent='10초 남았어요';tick('start')}
+ $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=$('next').hidden=$('inapp').hidden=true;$('note').textContent='10초 남았어요';tick('start')}
 function release(){live=live0=false;run++;mode=null;stream?.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true}
 function step(v,seen){ /* v: 0~1, seen: 얼굴이 보이거나 손으로 밀고 있음 */
  const now=performance.now(),dt=Math.min(1.5,(now-prevT)/1000);prevT=now;target=v;
@@ -349,6 +352,23 @@ async function picture(){const W=1080,HH=1350,[y,m]=shown.split('-').map(Number)
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('png')),'image/png'))}
 const ST=['','봉오리','반쯤 핀 꽃','활짝 핀 꽃'];
 const counts=()=>[S.cnt,...Object.values(others)].reduce((a,c)=>{for(const k in c)if(typeof c[k]==='number')a[k]=(a[k]||0)+c[k];return a},{});
+/* 알림 주소: 아이폰은 기본 캘린더(.ics), 안드로이드와 PC는 구글 캘린더를 먼저 권한다. .ics는 5분 단위로 미리 만들어 둔 파일 */
+const IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
+function calLinks(time){
+ const p=n=>String(n).padStart(2,'0'),[hh,mm]=(time||'08:30').split(':').map(Number),st=new Date();st.setDate(st.getDate()+(st.getHours()*60+st.getMinutes()>=hh*60+mm?1:0));
+ const day=H.key(st).replaceAll('-',''),e=hh*60+mm+5,end=e>=1440?`${H.add(H.key(st),1).replaceAll('-','')}T${p((e-1440)/60|0)}${p(e%60)}00`:`${day}T${p(e/60|0)}${p(e%60)}00`;
+ const q=new URLSearchParams({action:'TEMPLATE',text:'활짝웃기 10초',dates:`${day}T${p(hh)}${p(mm)}00/${end}`,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:(S.set.anchor?S.set.anchor+' ':'')+'10초만 웃어요. '+(window.claude?'https://claude.ai/artifact/JTzbwsEJBK1sB84y6QavWX':location.href.split('#')[0])});
+
+ const mins=Math.round((hh*60+mm)/5)*5%1440,ics=(window.claude?'https://jinsky90.github.io/smile/':'')+`cal/${p(mins/60|0)}${p(mins%60)}.ics`,goo='https://calendar.google.com/calendar/render?'+q;
+ return{ics,goo}}
+const link=(a,u)=>{a.href=u;if(u.startsWith('cal/'))a.removeAttribute('target');else{a.target='_blank';a.rel='noopener'}};
+const josa=n=>(n.charCodeAt(n.length-1)-0xac00)%28?'이':'가';
+function teaser(t){const x=H.tomorrow(S.days,t,S.set.salt,S.set.goal),K=KINDS[x.kind];
+ let b=mini(t,{stage:1,kind:x.kind,gold:x.type==='gold'});if(x.type==='rare')b=b.replace(/fill="#\w+"/,'fill="#c9b6d9"').replace(/(.*)fill="#\w+"/s,'$1fill="#8d76a8"');
+ $('bud').innerHTML=b.replace('0 0 40 40','8 3 24 30');$('ttext').textContent={gold:'내일 웃으면 황금 꽃이 피어요',rare:'희귀한 봉오리가 맺혔어요. 무슨 꽃일까요?',season:`내일은 ${K.tag}이 필 차례예요`,basic:`내일은 ${K.name}${josa(K.name)} 기다려요`}[x.type];
+ const need=!S.set.rem&&!counts().remind;$('when').hidden=!need;if(!need)return;$('go').hidden=$('hand').hidden=true;
+ $('times').innerHTML=[['08:00','아침','8시'],['12:30','점심','12시 30분'],['22:00','밤','10시']].map(([v,a,c])=>`<a data-t="${v}"><b>${a}</b>${c}</a>`).join('');
+ for(const a of $('times').children){const l=calLinks(a.dataset.t);link(a,IOS?l.ics:l.goo)}}
 function render(){
  const t=tDay(),[y,m]=shown.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
  $('mon').innerHTML=`${m}월<small>${y}년</small>`;$('next').disabled=shown>=t.slice(0,7);
@@ -362,21 +382,18 @@ function render(){
  const s=H.stats(S.days,S.set.goal,t),c=counts();
  const rows=[['심은 꽃',s.total+'송이'],['이번 주',`${s.thisWeek} / ${S.set.goal}일`],['목표를 채운 주',s.weeks?`${s.hit} / ${s.weeks}주`:'아직 없음'],['쉬고 이틀 안에 돌아온 비율',pct(s.back,s.rests)],['시작해서 끝까지 웃은 비율',pct(c.done||0,c.start||0)]];
  $('kpi').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
- const p=n=>String(n).padStart(2,'0'),[hh,mm]=(S.set.time||'08:30').split(':').map(Number),st=new Date();st.setDate(st.getDate()+(st.getHours()*60+st.getMinutes()>=hh*60+mm?1:0));
- const day=H.key(st).replaceAll('-',''),e=hh*60+mm+5,end=e>=1440?`${H.add(H.key(st),1).replaceAll('-','')}T${p((e-1440)/60|0)}${p(e%60)}00`:`${day}T${p(e/60|0)}${p(e%60)}00`;
- const q=new URLSearchParams({action:'TEMPLATE',text:'활짝웃기 10초',dates:`${day}T${p(hh)}${p(mm)}00/${end}`,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:(S.set.anchor?S.set.anchor+' ':'')+'10초만 웃어요. '+(window.claude?'https://claude.ai/artifact/JTzbwsEJBK1sB84y6QavWX':location.href.split('#')[0])});
-
- /* 알림: 아이폰은 기본 캘린더(.ics), 안드로이드와 PC는 구글 캘린더를 먼저 권한다. .ics는 5분 단위로 미리 만들어 둔 파일 */
- const mins=Math.round((hh*60+mm)/5)*5%1440,ics=(window.claude?'https://jinsky90.github.io/smile/':'')+`cal/${p(mins/60|0)}${p(mins%60)}.ics`,goo='https://calendar.google.com/calendar/render?'+q;
- const ios=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,and=/Android/.test(UA),A=(id,t,u)=>{$(id).textContent=t;$(id).href=u};
+ const{ics,goo}=calLinks(S.set.time);
+ const ios=IOS,and=/Android/.test(UA),A=(id,t,u)=>{$(id).textContent=t;link($(id),u)};
  if(ios){A('cal1','아이폰 캘린더에 매일 알림 넣기',ics);A('cal2','구글 캘린더로 넣기',goo)}
  else{A('cal1','구글 캘린더에 매일 알림 넣기',goo);A('cal2',and?'삼성 캘린더 등 다른 앱에 넣기':'애플 캘린더, 아웃룩용 파일 받기',ics)}
  $('calnote').textContent='시각을 바꾸면 캘린더의 예전 일정은 직접 지워주세요.'}
 const F={anchor:'value',time:'value',goal:'value',spd:'value',dbg:'checked',test:'checked'};
 function fields(){for(const k in F)$(k)[F[k]]=S.set[k]}
 for(const k in F)$(k).onchange=e=>{let v=e.target[F[k]];if(k==='goal'||k==='spd')v=+v;if(k==='time'&&!v)return;S.set[k]=v;save('settings');if(k==='test'){if(!v)for(const x in S.days)if('avg'in S.days[x]){const{avg,top,...o}=S.days[x];S.days[x]=o;save(x)}where()}render();if(!mode&&!stream)idle()};
-$('cal1').onclick=$('cal2').onclick=()=>tick('remind');
-$('plan').onclick=()=>{document.querySelector('[data-v=habit]').click();$('anchor').focus()};
+$('cal1').onclick=$('cal2').onclick=()=>{S.set.rem=true;save('settings');tick('remind');if(!mode&&!stream)idle()};
+$('again').onclick=()=>{$('go').hidden=$('hand').hidden=false;$('when').hidden=true};
+$('other').onclick=()=>{document.querySelector('[data-v=habit]').click();$('time').focus()};
+$('times').onclick=e=>{const a=e.target.closest('a');if(!a)return;S.set.time=a.dataset.t;S.set.rem=true;save('settings');tick('remind');fields();render();setTimeout(()=>{if(!mode&&!stream)idle()},600)};
 const shift=n=>{const[y,m]=shown.split('-').map(Number);shown=H.key(new Date(y,m-1+n,1)).slice(0,7);render()};
 $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k,d=S.days[k];if(!d)return;const[,m,dd]=k.split('-').map(Number);
  $('dpic').innerHTML=mini(k,d);info($('dinfo'),k,d,`${m}월 ${dd}일, ${ST[d.stage]}`);$('dlg').showModal()};
@@ -390,7 +407,7 @@ $('psave').onclick=async()=>{const name=`활짝웃기-${shown}.png`;try{
 $('px').onclick=()=>$('pic').close();
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 $('copy').onclick=async e=>{const s=H.stats(S.days,S.set.goal,tDay()),c=counts(),hands=Object.values(S.days).filter(d=>d.mode==='hand').length;
- const text=['활짝웃기 요약',`심은 날 ${s.total}일 (손으로 ${hands}일)`,`하루라도 웃은 지난 주 ${s.weeks}주 중 목표 달성 ${s.hit}주 (목표 ${S.set.goal}일)`,`다음 날 ${yn(s.d1)}, 7일째 ${yn(s.d7)}, 30일째 ${yn(s.d30)}`,`쉼 ${s.rests}번 중 이틀 안에 복귀 ${s.back}번`,`카메라 허용 ${c.camOk||0}/${c.camAsk||0}, 완료 ${c.done||0}/${c.start||0}, 인식 실패 ${c.fail||0}`,`루틴 정함 ${S.set.anchor?'예':'아니요'}, 알림 넣음 ${c.remind?'예':'아니요'}, 그림 만듦 ${c.shot||0}번`,...(S.set.test?['점수 평균/최고: '+(Object.keys(S.days).sort().filter(k=>'avg'in S.days[k]).slice(-14).map(k=>S.days[k].avg+'/'+S.days[k].top).join(', ')||'없음')]:[])].join('\n');
+ const text=['활짝웃기 요약',`심은 날 ${s.total}일 (손으로 ${hands}일)`,`하루라도 웃은 지난 주 ${s.weeks}주 중 목표 달성 ${s.hit}주 (목표 ${S.set.goal}일)`,`다음 날 ${yn(s.d1)}, 7일째 ${yn(s.d7)}, 30일째 ${yn(s.d30)}`,`쉼 ${s.rests}번 중 이틀 안에 복귀 ${s.back}번`,`카메라 허용 ${c.camOk||0}/${c.camAsk||0}, 완료 ${c.done||0}/${c.start||0}, 인식 실패 ${c.fail||0}`,`루틴 정함 ${S.set.anchor?'예':'아니요'}, 알림 넣음 ${S.set.rem||c.remind?'예':'아니요'}, 그림 만듦 ${c.shot||0}번`,...(S.set.test?['점수 평균/최고: '+(Object.keys(S.days).sort().filter(k=>'avg'in S.days[k]).slice(-14).map(k=>S.days[k].avg+'/'+S.days[k].top).join(', ')||'없음')]:[])].join('\n');
  try{await navigator.clipboard.writeText(text);e.target.textContent='복사했어요'}catch{e.target.textContent='복사하지 못했어요'}setTimeout(()=>e.target.textContent='요약 복사',2000)};
 let sure=0;$('wipe').onclick=async e=>{const b=e.target;if(!sure){sure=1;b.textContent='정말 지울까요? 되돌릴 수 없어요';setTimeout(()=>{sure=0;if(b.textContent.startsWith('정말'))b.textContent='기록 모두 지우기'},4000);return}
  sure=0;b.disabled=true;try{await chain;if(store){const s=await store.get();for(const d of s.docs)await store.doc(d.id).delete()}S=blank();S.set.salt=dev;others={};keep();fields();idle();render();where();b.textContent=store&&synced?'모두 지웠어요':'이 기기 기록만 지웠어요'}catch(x){console.error(x);b.textContent='지우지 못했어요. 다시 눌러주세요'}b.disabled=false};

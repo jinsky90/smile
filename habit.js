@@ -36,6 +36,9 @@ function plant(days,k,stage,mode,goal,kind){
  if(old)return stage>old.stage?{...old,stage,mode}:old;
  return{stage,mode,gold:count(days,k)+1===goal,kind};
 }
+/* 오늘 꽃을 심은 뒤 보여줄 내일의 예고. 내일 웃으면 실제로 필 꽃과 같다 */
+function tomorrow(days,t,salt,goal){const k=add(t,1),kind=kindOf(days,k,salt);
+ return{kind,type:count(days,k)+1===goal?'gold':RARE.includes(kind)?'rare':SEASON.includes(kind)?'season':'basic'}}
 /* KPI. t = 오늘 */
 function stats(days,goal,t){
  const ks=Object.keys(days).sort();if(!ks.length)return{total:0,thisWeek:0,weeks:0,hit:0,rests:0,back:0,d1:null,d7:null,d30:null,first:null};
@@ -46,5 +49,5 @@ function stats(days,goal,t){
  const on=n=>diff(first,t)>n||has(add(first,n))?has(add(first,n)):null;
  return{total:ks.length,thisWeek:count(days,t),weeks,hit,rests,back,d1:on(1),d7:on(7),d30:on(30),first};
 }
-root.Habit={key,parse,add,diff,today,monday,week,count,frame,monthFull,stageOf,hash,BASIC,SEASON,RARE,legacy,dateKind,rareAt,kindOf,plant,stats};
+root.Habit={key,parse,add,diff,today,monday,week,count,frame,monthFull,stageOf,hash,BASIC,SEASON,RARE,legacy,dateKind,rareAt,kindOf,plant,tomorrow,stats};
 })(typeof window==='undefined'?globalThis:window);
