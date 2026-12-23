@@ -3,11 +3,14 @@
 <title>활짝웃기</title>
 <meta name="claude:search" content="활짝웃기. 하루 한 번 10초 동안 웃으면 그날의 꽃이 피어 달력 정원에 심기는 습관 앱. 카메라가 웃는 정도를 읽고, 카메라 없이 손으로도 피울 수 있다. 한 주 목표를 채우면 황금 꽃이 핀다. Smile habit tracker, daily flower garden.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="하루 10초 웃으면 그날의 꽃이 피어요.">
+<meta property="og:type" content="website"><meta property="og:title" content="활짝웃기"><meta property="og:description" content="하루 10초 웃으면 그날의 꽃이 피어요."><meta property="og:url" content="https://jinsky90.github.io/smile/"><meta property="og:image" content="https://jinsky90.github.io/smile/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#17595f"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light;--ink:#3a1230;--pink:#c9184f;--soft:#fbdde7;--leaf:#14524a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}body{height:100dvh}button,a,input,select{touch-action:manipulation}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 h1,h2,button,nav a,.big{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400}
 [hidden]{display:none!important}
@@ -26,37 +29,40 @@ button:disabled{opacity:.6}
 #say span{display:inline-block;background:#fff;border-radius:22px;padding:8px 18px;font-size:17px;word-break:keep-all}
 .card{background:#fff;border-radius:22px;padding:12px 18px;text-align:center;word-break:keep-all}.card strong{display:block;font:26px/1.2 Jua,sans-serif}.card em{display:inline-block;font-style:normal;font-size:14px;background:#ffe27a;border-radius:10px;padding:0 10px;margin-bottom:4px}.card p{margin:2px 0}.card .n{color:var(--pink)}
 #card{position:absolute;left:16px;right:16px;bottom:12px;max-width:420px;margin:auto}
+#inapp{position:absolute;left:16px;right:16px;top:92px;margin:0;background:#ffe27a;border-radius:16px;padding:10px 14px;text-align:center;font-size:15px;word-break:keep-all}#inapp a{color:var(--ink);font-weight:700;display:inline-block;padding:4px}
 #bar{height:8px;background:var(--soft)}#bar i{display:block;height:100%;width:0;background:var(--pink)}
 .pad{padding:14px 20px;width:100%;max-width:600px;margin:auto;flex:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink)}
+#plan{width:100%;margin-top:10px}
 small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:keep-all;text-wrap:balance}
 </style></head><body>
 <main id="v-today" class="view"><div id="scene"><canvas id="c" role="img" aria-label="웃는 정도에 따라 피는 꽃"></canvas>
 <h1 id="top">활짝웃기</h1><p id="wk"></p><video id="face" playsinline muted hidden></video>
+<p id="inapp" hidden>이 창에서는 카메라가 안 열릴 수 있어요. <a id="ext" href="#">브라우저로 열기</a></p>
 <p id="say" aria-live="polite"><span id="msg">오늘의 꽃을 준비하고 있어요</span></p><div id="card" class="card" aria-live="polite" hidden></div></div>
 <div id="bar" role="progressbar" aria-label="웃은 시간" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
 <div class="pad"><label id="handrow" hidden>밀어서 꽃을 피워주세요<input id="amt" type="range" min="0" max="100" value="0"></label>
 <div class="btns"><button id="go">오늘의 웃음 시작</button><button id="hand" class="sub">손으로 피우기</button><button id="stop" class="sub" hidden>그만하기</button></div>
-<small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
+<button id="plan" class="sub" hidden>내일은 언제 웃을까요?</button><small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
 <style>
 #v-garden{background:#2f8f55;color:#fff}
 #v-garden .pad{margin-top:0}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .head h2{font-size:32px;line-height:1.05;margin:6px 0}
 .head button{min-width:48px;padding:0 14px;background:#14524a}
-#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px 5px;margin-top:12px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 5px;margin-top:6px}
 #cal b{font-weight:400;text-align:center;font-size:14px}
-#cal .d{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-height:0;aspect-ratio:.66;border:0;border-radius:12px;background:#257a47;color:#fff;font:14px/1.5 "Gowun Dodum",sans-serif;text-align:center;padding:2px 0 0;overflow:hidden}
+#cal .d{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-height:0;height:var(--ch,66px);border:0;border-radius:12px;background:#257a47;color:#fff;font:14px/1.5 "Gowun Dodum",sans-serif;text-align:center;padding:2px 0 0;overflow:hidden}
 #cal .now{outline:3px solid #ffe27a}#cal .off{background:none;opacity:.75}
 #v-garden{position:relative}#v-garden .pad{position:relative}#meadow{position:absolute;left:0;top:0;width:100%;pointer-events:none}
-.bloom .head{background:#14524a;border-radius:26px;padding:6px}.bloom #ground{flex:none;margin-top:auto}.bloom .head button{background:#2f8f55}
+.bloom .head{background:#14524a;border-radius:26px;padding:6px}.bloom .head button{background:#2f8f55}
 .bloom #cal{gap:14px 7px}.bloom #cal .fr{display:none}#v-garden.bloom #cal b{background:#14524a;border-radius:10px}.bloom #cal .d{box-shadow:0 0 0 2px #14524a}
 #cal .fr{position:relative;pointer-events:none}#cal .fr svg{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);overflow:visible}
-#cal .d svg{display:block;width:100%;height:auto}
-#shot{width:100%;margin-top:10px}#v-garden .pad{margin-bottom:0;position:relative;z-index:1}#strip{flex:none;height:150px;width:100%;display:block;overflow:hidden;margin-top:-14px}
-#ground{position:relative;flex:1 0 auto;background:#14524a;padding:14px 20px 20px}#ground>*{max-width:560px;margin-left:auto!important;margin-right:auto!important}#ground button{display:block}#ground button[hidden]{display:none}
-#gsum{font-size:17px;margin:0 0 4px;word-break:keep-all}
+#cal .d{position:relative;align-items:flex-start;padding:1px 0 0 6px}#cal .d svg{position:absolute;left:0;bottom:1px;width:100%;height:calc(100% - 13px)}#cal button.d{text-shadow:0 0 3px #14524a,0 0 3px #14524a}
+#shot{width:100%;margin-top:8px;min-height:48px}#mon{white-space:nowrap}#mon small{display:inline;margin:0 0 0 6px;font:16px "Gowun Dodum",sans-serif}#v-garden .pad{margin-bottom:0;position:relative;z-index:1}#strip{flex:1 0 56px;height:56px;width:100%;display:block;overflow:hidden}
+#ground{position:sticky;bottom:0;z-index:2;flex:none;margin-top:auto;background:#14524a;padding:10px 20px 12px}#ground>*{max-width:560px;margin-left:auto!important;margin-right:auto!important}#ground button{display:block}#ground button[hidden]{display:none}
+#gsum{font-size:15px;line-height:1.4;margin:0;text-align:center;word-break:keep-all}
 #v-habit{background:#fff}
 #v-habit .pad{margin-top:0}
 #v-habit h2{font-size:26px;margin:18px 0 6px}
@@ -65,6 +71,8 @@ small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:
 .f input[type=checkbox]{width:28px;height:28px;accent-color:var(--pink)}
 .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #v-habit .hint{margin:2px 0 12px;font-size:15px;word-break:keep-all}
+.alt{display:block;min-height:44px;line-height:44px;text-align:center;color:var(--ink)}
+details{margin:4px 0 14px}summary{min-height:44px;line-height:44px;cursor:pointer}
 dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px 0 14px}dt,dd{margin:0}dd{font:20px Jua,sans-serif;color:var(--pink);text-align:right}
 dialog{border:0;border-radius:26px;padding:20px;width:min(340px,calc(100vw - 40px));background:#fff;color:var(--ink);text-align:center}dialog::backdrop{background:#0b2f24b3}
 #pimg{width:100%;border-radius:16px;display:block}#ptxt{margin:10px 0;font-size:15px;word-break:keep-all}
@@ -79,14 +87,16 @@ nav button{flex:1;background:none;color:var(--ink);border-radius:0;font-size:18p
 <div class="f"><label for="anchor">이 일 다음에</label><select id="anchor"><option value="">아직 안 정했어요</option><option>아침 양치한 뒤</option><option>커피 내린 뒤</option><option>자리에 앉은 뒤</option><option>점심 먹은 뒤</option><option>저녁 양치한 뒤</option><option>침대에 누운 뒤</option></select></div>
 <div class="f"><label for="time">알림 시각</label><input id="time" type="time" value="08:30"></div>
 <div class="f"><label for="goal">한 주 목표</label><select id="goal"><option value="3">3일</option><option value="5" selected>5일</option><option value="7">7일</option></select></div>
-<a class="btn" id="gcal" target="_blank" rel="noopener">구글 캘린더에 매일 알림 넣기</a>
+<a class="btn" id="cal1" target="_blank" rel="noopener"></a><a class="alt" id="cal2" target="_blank" rel="noopener"></a><p class="hint" id="calnote"></p>
 <h2>내 습관</h2><dl id="kpi"></dl>
 <div class="btns"><button id="copy" class="sub">요약 복사</button></div>
 <h2>기록과 설정</h2>
-<div class="f"><label for="spd">꽃 반응 속도</label><input id="spd" type="range" min="1" max="10" value="4"></div>
-<div class="f"><label for="dbg">점수 보기</label><input id="dbg" type="checkbox"></div>
 <div class="f"><label for="test">점수 남기기</label><input id="test" type="checkbox"></div><p class="hint">2주 시험에 참여할 때만 켜주세요. 꽃을 심을 때 웃음 점수의 평균과 최고값을 내 기록에 남기고, 끄면 바로 지워요.</p>
 <p id="where"></p>
+<details><summary>꽃 움직임 조절</summary>
+<div class="f"><label for="spd">꽃 반응 속도</label><input id="spd" type="range" min="1" max="10" value="4"></div>
+<div class="f"><label for="dbg">점수 보기</label><input id="dbg" type="checkbox"></div>
+</details>
 <div class="btns"><button id="wipe" class="sub">기록 모두 지우기</button></div>
 </div></section>
 <dialog id="dlg" aria-label="꽃 정보"><div id="dpic"></div><div id="dinfo" class="card"></div><button id="dx">닫기</button></dialog>
@@ -96,7 +106,7 @@ nav button{flex:1;background:none;color:var(--ink);border-radius:0;font-size:18p
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),vid=$('face'),H=window.Habit;
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+const UA=navigator.userAgent,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let target=.06,bloom=.06,live=false,stream=null,run=0;
 const say=t=>{$('card').hidden=true;$('say').hidden=false;if($('msg').textContent!==t)$('msg').textContent=t};
@@ -209,6 +219,7 @@ requestAnimationFrame(frame);
 /* ---------- 웃음 읽기 ---------- */
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('load '+src));document.head.append(s)});
 let ready;
+let step1='꽃씨를 준비하고 있어요',live0=false; // live0: 카메라를 켜고 기다리는 중
 const load=()=>ready??=(async()=>{
  await Promise.all([script('face-api.js'),script('models.js')]);
  const f=window.faceapi;
@@ -216,6 +227,10 @@ const load=()=>ready??=(async()=>{
  const put=async(net,n)=>net.loadFromWeightMap(await f.tf.io.decodeWeights(bin(n+'.bin').buffer,JSON.parse(new TextDecoder().decode(bin(n+'-weights_manifest.json'))).flatMap(m=>m.weights)));
  try{await f.tf.setBackend('webgl')}catch{await f.tf.setBackend('cpu')}await f.tf.ready();
  await put(f.nets.tinyFaceDetector,'tiny_face_detector_model');await put(f.nets.faceLandmark68Net,'face_landmark_68_model');await put(f.nets.faceExpressionNet,'face_expression_model');
+ /* 첫 추론은 GPU 준비 때문에 몇 초 걸린다. 빈 그림으로 한 번씩 미리 돌려둔다 */
+ const cv=document.createElement('canvas');cv.width=640;cv.height=480;cv.getContext('2d').fillRect(0,0,640,480);const rest=()=>new Promise(r=>setTimeout(r,30));
+ step1='거의 다 됐어요';if(live0)say(step1);
+ try{await rest();await f.detectSingleFace(cv,new f.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4}));await rest();await f.nets.faceLandmark68Net.detectLandmarks(cv);await rest();await f.nets.faceExpressionNet.predictExpressions(cv)}catch(e){console.warn('warm',e)}
  return f})().catch(e=>{ready=null;throw e});
 /* 눈 바깥 꼬리 사이 거리를 1로 놓고 입 너비와 입꼬리 높이를 잰다 */
 function measure(r){const p=r.landmarks.positions,a=p[36],b=p[45],dx=b.x-a.x,dy=b.y-a.y,e=Math.hypot(dx,dy)||1,down=q=>(-(q.x-a.x)*dy+(q.y-a.y)*dx)/(e*e);
@@ -226,6 +241,7 @@ function score(m,z){const shape=clamp(((m.w-z.w)/.16+(m.r-z.r)/.09)/2),happy=cla
 /* ---------- 오늘의 10초 ---------- */
 const NEED=10,LOST=15,REST={1:.3,2:.6,3:1};
 const TIPS=['가장 최근에 크게 웃었던 순간을 떠올려보세요','좋아하는 사람 얼굴을 떠올려보세요','눈까지 같이 웃어보세요','오늘 고마웠던 일을 하나 떠올려보세요','어릴 때 제일 웃겼던 친구를 떠올려보세요','거울 보듯 나에게 웃어주세요','웃긴 표정을 한 번 짓고 시작해보세요'];
+const inapp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps/i.test(UA);
 let mode=null,sum=[],got=0,lostFor=0,prevT=0;
 const bar=v=>{$('bar').firstElementChild.style.width=v*100+'%';$('bar').setAttribute('aria-valuenow',Math.round(v*NEED))};
 const tDay=()=>H.today();
@@ -233,24 +249,24 @@ function idle(text,planted){
  const t=tDay(),d=S.days[t],left=S.set.goal-H.count(S.days,t);kind=d?.gold?GOLD:KINDS[H.kindOf(S.days,t,S.set.salt)];
  target=d?REST[d.stage]:.06;bar(d?1:0);
  $('go').hidden=$('hand').hidden=false;$('go').disabled=false;$('stop').hidden=$('handrow').hidden=true;
- $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';
+ $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';$('plan').hidden=!d||!!S.set.anchor;$('note').textContent='영상은 이 기기 안에서만 처리하고 저장하지 않아요.';
  const n=H.count(S.days,t),fresh=!Object.keys(S.days).length;$('top').hidden=$('wk').hidden=false;
  $('top').textContent=fresh?'활짝웃기':`이번 주 ${n}송이`;$('wk').textContent=fresh?'하루 10초, 웃으면 꽃이 피어요':left>0?`목표까지 ${left}송이`:'목표를 채웠어요';
  say(text||(!d&&H.RARE.includes(H.kindOf(S.days,t,S.set.salt))?'희귀한 봉오리가 맺혔어요. 웃을 때까지 기다릴게요':d?'오늘 꽃은 심었어요. 내일 또 만나요':S.set.anchor?`${S.set.anchor} 10초, 웃어볼까요?`:'준비되면 시작을 눌러주세요'))
  if(d&&(!text||planted)){info($('card'),t,d,text||'내일 또 만나요');$('card').hidden=false;$('say').hidden=true}}
 function begin(m){mode=m;sum=[];got=0;lostFor=0;prevT=performance.now();target=0;bar(0);kind=KINDS[H.kindOf(S.days,tDay(),S.set.salt)];
- $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=true;tick('start')}
-function release(){live=false;run++;mode=null;stream?.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true}
+ $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=$('plan').hidden=$('inapp').hidden=true;$('note').textContent='10초 남았어요';tick('start')}
+function release(){live=live0=false;run++;mode=null;stream?.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true}
 function step(v,seen){ /* v: 0~1, seen: 얼굴이 보이거나 손으로 밀고 있음 */
  const now=performance.now(),dt=Math.min(1.5,(now-prevT)/1000);prevT=now;target=v;
  if(!seen){lostFor+=dt;if(lostFor>LOST){tick('fail');release();idle('얼굴을 찾지 못해 멈췄어요. 기록에는 영향이 없어요')}return}
- lostFor=0;got+=dt;sum.push(v);bar(clamp(got/NEED));if(got>=NEED)finish()}
+ lostFor=0;got+=dt;sum.push(v);bar(clamp(got/NEED));$('note').textContent=`${Math.max(1,Math.ceil(NEED-got))}초 남았어요`;if(got>=NEED)finish()}
 function finish(){
  const top=sum.slice().sort((a,b)=>b-a).slice(0,Math.ceil(sum.length/2)),v=top.reduce((a,b)=>a+b,0)/top.length;
  const t=tDay(),had=S.days[t],kd=H.kindOf(S.days,t,S.set.salt),m=mode,firstEver=!Object.keys(S.days).length;
  const d=S.days[t]=H.plant(S.days,t,H.stageOf(v),m,S.set.goal,kd);if(d!==had){delete d.avg;delete d.top;if(S.set.test&&m==='cam'){d.avg=Math.round(sum.reduce((a,b)=>a+b,0)/sum.length*100);d.top=Math.round(Math.max(...sum)*100)}}tick('done');release();if(d!==had)save(t);if(firstEver)save('settings');
  idle(had?(d!==had?'더 활짝 피었어요!':'오늘의 꽃은 그대로 두었어요'):H.monthFull(S.days,t.slice(0,7))?'한 달을 모두 웃었어요! 정원이 꽃으로 가득해요':H.frame(S.days,t)==='full'?'한 주 내내 웃었어요! 정원 테두리에 꽃이 피었어요':d.gold?'목표 달성! 정원에 덩굴이 자랐어요':'정원에 심었어요',true);
- $('note').textContent=firstEver||!S.set.anchor?'습관 탭에서 언제 웃을지 정해두면 내일도 잊지 않아요.':'영상은 이 기기 안에서만 처리하고 저장하지 않아요.';render()}
+ render()}
 let zero=null,samples=[],since=0;
 const med=k=>median(samples.map(s=>s[k]));
 async function loop(f,id){
@@ -265,7 +281,7 @@ async function loop(f,id){
    else{const v=score(m,zero);say(S.set.dbg?`점수 ${Math.round(v*100)}`:got<3?tip:v>.6?'활짝 피고 있어요!':v>.3?'좋아요, 그대로!':'천천히 웃어도 괜찮아요');step(v,true)}}
   await new Promise(r=>setTimeout(r,40))}
 }
-const mark=v=>{try{v?sessionStorage.setItem('ask','1'):sessionStorage.removeItem('ask')}catch{}};
+const mark=v=>{if(!window.claude)return;try{v?sessionStorage.setItem('ask','1'):sessionStorage.removeItem('ask')}catch{}};
 $('go').onclick=async()=>{
  $('go').disabled=true;$('hand').hidden=true;say('카메라를 여는 중');mark(1);tick('camAsk');const id=++run;
  try{
@@ -273,10 +289,10 @@ $('go').onclick=async()=>{
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});mark(0);
   if(id!==run){st.getTracks().forEach(x=>x.stop());return}
   stream=st;tick('camOk');vid.srcObject=stream;vid.hidden=false;$('go').hidden=true;$('stop').hidden=false;await vid.play();
-  say('준비하는 중이에요. 처음엔 조금 걸려요');const f=await load();if(id!==run)return;
+  live0=true;say(step1);const f=await load();live0=false;if(id!==run)return;
   live=true;begin('cam');loop(f,id);
  }catch(e){if(id!==run)return;console.error(e);mark(0);release();
-  idle(e.name==='NotAllowedError'?'여기선 카메라를 쓸 수 없어요. 손으로 피우거나 사파리, 크롬에서 열어주세요':e.name==='NotFoundError'?'카메라가 없어요. 손으로 피워보세요':'준비하지 못했어요. 연결을 확인하고 다시 눌러주세요')}
+  idle(e.name==='NotAllowedError'?window.claude||inapp?'여기선 카메라를 쓸 수 없어요. 손으로 피우거나 사파리, 크롬에서 열어주세요':'카메라가 꺼져 있어요. 주소창의 설정 메뉴에서 카메라를 허용하고 다시 눌러주세요. 손으로도 피울 수 있어요':e.name==='NotFoundError'?'카메라가 없어요. 손으로 피워보세요':'준비하지 못했어요. 연결을 확인하고 다시 눌러주세요')}
 };
 $('hand').onclick=()=>{const id=++run;begin('hand');$('amt').value=0;$('handrow').hidden=false;$('amt').focus();say('천천히 밀어 10초 동안 피워주세요');
  const go=()=>{if(id!==run)return;const v=$('amt').value/100;if(v>.05)step(v,true);else{prevT=performance.now();target=v}if(id===run)setTimeout(go,100)};go()};
@@ -285,7 +301,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream|
 
 /* ---------- 정원과 습관 ---------- */
 let shown=tDay().slice(0,7),calW=0;
-const ro=new ResizeObserver(()=>{const w=$('cal').clientWidth;if(w&&w!==calW){calW=w;render()}});ro.observe($('cal'));
+const ro=new ResizeObserver(()=>{const w=$('v-garden').clientWidth+'x'+$('v-garden').clientHeight;if(w!=='0x0'&&w!==calW){calW=w;render()}});ro.observe($('v-garden'));
 function mini(k,d){const K=flowerOf(k,d),o=K.l[0],i=K.l.at(-1);
  if(d.stage===1)return`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 40V24" stroke="#bfe8a6" stroke-width="3"/><path d="M20 6c9 8 8 20 0 21-8-1-9-13 0-21" fill="${o[5]}"/><path d="M20 10c4 6 4 14 0 17-4-3-4-11 0-17" fill="${o[4]}"/></svg>`;
  const R=d.stage===3?17:12,ring=(n,r,w,c,s)=>Array.from({length:n},(_,j)=>`<ellipse cx="20" cy="${20-r/2}" rx="${w}" ry="${r/2}" fill="${c}" stroke="${s}" stroke-width=".5" transform="rotate(${j*360/n} 20 20)"/>`).join('');
@@ -330,13 +346,13 @@ const ST=['','봉오리','반쯤 핀 꽃','활짝 핀 꽃'];
 const counts=()=>[S.cnt,...Object.values(others)].reduce((a,c)=>{for(const k in c)if(typeof c[k]==='number')a[k]=(a[k]||0)+c[k];return a},{});
 function render(){
  const t=tDay(),[y,m]=shown.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
- $('mon').textContent=`${y}년 ${m}월`;$('next').disabled=shown>=t.slice(0,7);
+ $('mon').innerHTML=`${m}월<small>${y}년</small>`;$('next').disabled=shown>=t.slice(0,7);
  let sum=0,out=[...'월화수목금토일'].map((x,c)=>`<b style="grid-area:1/${c+1}">${x}</b>`).join('');let full=0;
  for(let i=1;i<=n;i++){const k=H.key(new Date(y,m-1,i)),d=S.days[k];if(d)sum++;const lab=`${m}월 ${i}일`;const at=`style="grid-area:${2+Math.floor((i-1+off)/7)}/${1+(i-1+off)%7}"`;out+=d?`<button ${at} class="d ${k===t?'now':''}" data-k="${k}" aria-label="${lab} ${flowerOf(k,d).name}, ${ST[d.stage]}">${i}${mini(k,d)}</button>`:`<div ${at} class="d ${k===t?'now':k>t?'off':''}" aria-label="${lab}" role="img">${i}</div>`}
- const W=$('cal').clientWidth,ch=(W-30)/7/.66;
+ const W=$('cal').clientWidth,wks=Math.ceil((n+off)/7),free=$('v-garden').clientHeight-252-wks*18,ch=clamp(free/wks,48,(W-30)/7/.66);$('cal').style.setProperty('--ch',ch+'px');
  for(let w=0;W&&w*7<n+off;w++){const k=H.key(new Date(y,m-1,1-off+w*7)),f=H.frame(S.days,k);if(!f)continue;if(f==='full')full++;
   out+=`<div class="fr" style="grid-area:${w+2}/1/${w+3}/8" role="img" aria-label="${f==='full'?'한 주 내내 웃은 주':'목표를 채운 주'}">${wreath(W+20,ch+20,f,H.week(k).filter(x=>S.days[x]).map(x=>flowerOf(x,S.days[x])))}</div>`}
- $('cal').innerHTML=out;const all=H.monthFull(S.days,shown);$('v-garden').classList.toggle('bloom',all);$('gsum').textContent=all?`${m}월 한 달을 모두 웃었어요! ${sum}송이가 피어 정원이 꽃으로 가득해요. 꽃을 누르면 이름과 꽃말을 볼 수 있어요.`:sum?`이 달에 ${sum}송이가 피었어요.${full?` 한 주 내내 웃은 주가 ${full}번 있어요.`:''} 꽃을 누르면 이름과 꽃말을 볼 수 있어요.`:'아직 빈 정원이에요. 첫 꽃을 심어보세요.';
+ $('cal').innerHTML=out;const all=H.monthFull(S.days,shown);$('v-garden').classList.toggle('bloom',all);$('gsum').textContent=all?`${m}월 한 달을 모두 웃었어요! ${sum}송이가 피어 정원이 꽃으로 가득해요.`:sum?`이 달에 ${sum}송이가 피었어요. 꽃을 누르면 꽃말이 나와요.`:'아직 빈 정원이에요. 첫 꽃을 심어보세요.';
  $('shot').hidden=!sum;meadow(sum/n);
  const s=H.stats(S.days,S.set.goal,t),c=counts();
  const rows=[['심은 꽃',s.total+'송이'],['이번 주',`${s.thisWeek} / ${S.set.goal}일`],['목표를 채운 주',s.weeks?`${s.hit} / ${s.weeks}주`:'아직 없음'],['쉬고 이틀 안에 돌아온 비율',pct(s.back,s.rests)],['시작해서 끝까지 웃은 비율',pct(c.done||0,c.start||0)]];
@@ -344,11 +360,18 @@ function render(){
  const p=n=>String(n).padStart(2,'0'),[hh,mm]=(S.set.time||'08:30').split(':').map(Number),st=new Date();st.setDate(st.getDate()+(st.getHours()*60+st.getMinutes()>=hh*60+mm?1:0));
  const day=H.key(st).replaceAll('-',''),e=hh*60+mm+5,end=e>=1440?`${H.add(H.key(st),1).replaceAll('-','')}T${p((e-1440)/60|0)}${p(e%60)}00`:`${day}T${p(e/60|0)}${p(e%60)}00`;
  const q=new URLSearchParams({action:'TEMPLATE',text:'활짝웃기 10초',dates:`${day}T${p(hh)}${p(mm)}00/${end}`,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:(S.set.anchor?S.set.anchor+' ':'')+'10초만 웃어요. '+(window.claude?'https://claude.ai/artifact/JTzbwsEJBK1sB84y6QavWX':location.href.split('#')[0])});
- $('gcal').href='https://calendar.google.com/calendar/render?'+q}
+
+ /* 알림: 아이폰은 기본 캘린더(.ics), 안드로이드와 PC는 구글 캘린더를 먼저 권한다. .ics는 5분 단위로 미리 만들어 둔 파일 */
+ const mins=Math.round((hh*60+mm)/5)*5%1440,ics=(window.claude?'https://jinsky90.github.io/smile/':'')+`cal/${p(mins/60|0)}${p(mins%60)}.ics`,goo='https://calendar.google.com/calendar/render?'+q;
+ const ios=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,and=/Android/.test(UA),A=(id,t,u)=>{$(id).textContent=t;$(id).href=u};
+ if(ios){A('cal1','아이폰 캘린더에 매일 알림 넣기',ics);A('cal2','구글 캘린더로 넣기',goo)}
+ else{A('cal1','구글 캘린더에 매일 알림 넣기',goo);A('cal2',and?'삼성 캘린더 등 다른 앱에 넣기':'애플 캘린더, 아웃룩용 파일 받기',ics)}
+ $('calnote').textContent='시각을 바꾸면 캘린더의 예전 일정은 직접 지워주세요.'}
 const F={anchor:'value',time:'value',goal:'value',spd:'value',dbg:'checked',test:'checked'};
 function fields(){for(const k in F)$(k)[F[k]]=S.set[k]}
 for(const k in F)$(k).onchange=e=>{let v=e.target[F[k]];if(k==='goal'||k==='spd')v=+v;if(k==='time'&&!v)return;S.set[k]=v;save('settings');if(k==='test'){if(!v)for(const x in S.days)if('avg'in S.days[x]){const{avg,top,...o}=S.days[x];S.days[x]=o;save(x)}where()}render();if(!mode&&!stream)idle()};
-$('gcal').onclick=()=>tick('remind');
+$('cal1').onclick=$('cal2').onclick=()=>tick('remind');
+$('plan').onclick=()=>{document.querySelector('[data-v=habit]').click();$('anchor').focus()};
 const shift=n=>{const[y,m]=shown.split('-').map(Number);shown=H.key(new Date(y,m-1+n,1)).slice(0,7);render()};
 $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k,d=S.days[k];if(!d)return;const[,m,dd]=k.split('-').map(Number);
  $('dpic').innerHTML=mini(k,d);info($('dinfo'),k,d,`${m}월 ${dd}일, ${ST[d.stage]}`);$('dlg').showModal()};
@@ -370,6 +393,12 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v
  document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));for(const v of['today','garden','habit'])$('v-'+v).hidden=v!==b.dataset.v;if(b.dataset.v==='garden')shown=tDay().slice(0,7);render()});
 fields();idle();render();where();
 try{if(sessionStorage.getItem('ask')){mark(0);say('카메라를 허용했다면 시작을 한 번 더 눌러주세요')}}catch{}
+if(inapp){$('inapp').hidden=false;const u=location.href.split('#')[0];
+ if(/KAKAOTALK/i.test(UA))$('ext').href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+ else if(/Line\//i.test(UA))$('ext').href=u+'?openExternalBrowser=1';
+ else $('inapp').textContent='이 창에서는 카메라가 안 열릴 수 있어요. 메뉴에서 "브라우저로 열기"를 골라주세요.'}
 connect();
+/* 오늘 아직 안 웃었으면 화면이 뜬 뒤 미리 준비한다. 데이터 절약 모드에서는 누를 때 받는다 */
+if(!S.days[tDay()]&&!navigator.connection?.saveData)addEventListener('load',()=>setTimeout(()=>load().catch(()=>{}),400));
 }
 </script></body></html>
