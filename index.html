@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>활짝웃기</title>
+<meta name="claude:search" content="활짝웃기. 하루 한 번 10초 동안 웃으면 그날의 꽃이 피어 달력 정원에 심기는 습관 앱. 카메라가 웃는 정도를 읽고, 카메라 없이 손으로도 피울 수 있다. 한 주 목표를 채우면 황금 꽃이 핀다. Smile habit tracker, daily flower garden.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a1230;--pink:#c9184f;--soft:#fbdde7;--leaf:#14524a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,button,nav a,.big{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400}
+[hidden]{display:none!important}
+.view{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+button,.btn{min-height:52px;border:0;border-radius:26px;font:19px Jua,sans-serif;background:var(--pink);color:#fff;cursor:pointer;padding:0 10px}
+button.sub,.btn{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #1f7a78;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#scene{position:relative;flex:1 1 0;min-height:290px;background:#1f7a78}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#scene h1{position:absolute;left:20px;top:14px;margin:0;font-size:34px;line-height:1.05;color:#fff}
+#wk{position:absolute;left:20px;top:54px;margin:0;color:#fff;font-size:16px}
+#face{position:absolute;right:16px;top:14px;width:92px;height:92px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:4px solid #fff;background:#123}
+#say{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center}
+#say span{display:inline-block;background:#fff;border-radius:22px;padding:8px 18px;font-size:17px;word-break:keep-all}
+.card{background:#fff;border-radius:22px;padding:12px 18px;text-align:center;word-break:keep-all}.card strong{display:block;font:26px/1.2 Jua,sans-serif}.card em{display:inline-block;font-style:normal;font-size:14px;background:#ffe27a;border-radius:10px;padding:0 10px;margin-bottom:4px}.card p{margin:2px 0}.card .n{color:var(--pink)}
+#card{position:absolute;left:16px;right:16px;bottom:12px;max-width:420px;margin:auto}
+#bar{height:8px;background:var(--soft)}#bar i{display:block;height:100%;width:0;background:var(--pink)}
+.pad{padding:14px 20px;width:100%;max-width:600px;margin:auto;flex:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink)}
+small{display:block;margin-top:10px;font-size:14px;text-align:center;word-break:keep-all;text-wrap:balance}
+</style></head><body>
+<main id="v-today" class="view"><div id="scene"><canvas id="c" role="img" aria-label="웃는 정도에 따라 피는 꽃"></canvas>
+<h1 id="top">활짝웃기</h1><p id="wk"></p><video id="face" playsinline muted hidden></video>
+<p id="say" aria-live="polite"><span id="msg">오늘의 꽃을 준비하고 있어요</span></p><div id="card" class="card" aria-live="polite" hidden></div></div>
+<div id="bar" role="progressbar" aria-label="웃은 시간" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
+<div class="pad"><label id="handrow" hidden>밀어서 꽃을 피워주세요<input id="amt" type="range" min="0" max="100" value="0"></label>
+<div class="btns"><button id="go">오늘의 웃음 시작</button><button id="hand" class="sub">손으로 피우기</button><button id="stop" class="sub" hidden>그만하기</button></div>
+<small id="note">영상은 이 기기 안에서만 처리하고 저장하지 않아요.</small></div></main>
+<style>
+#v-garden{background:#2f8f55;color:#fff}
+#v-garden .pad{margin-top:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.head h2{font-size:32px;line-height:1.05;margin:6px 0}
+.head button{min-width:48px;padding:0 14px;background:#14524a}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px 5px;margin-top:12px}
+#cal b{font-weight:400;text-align:center;font-size:14px}
+#cal .d{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-height:0;aspect-ratio:.66;border:0;border-radius:12px;background:#257a47;color:#fff;font:14px/1.5 "Gowun Dodum",sans-serif;text-align:center;padding:2px 0 0;overflow:hidden}
+#cal .now{outline:3px solid #ffe27a}#cal .off{background:none;opacity:.75}
+#v-garden{position:relative}#v-garden .pad{position:relative}#meadow{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.bloom .head{background:#14524a;border-radius:26px;padding:6px}.bloom #ground{flex:none;margin-top:auto}.bloom .head button{background:#2f8f55}
+.bloom #cal{gap:14px 7px}.bloom #cal .fr{display:none}#v-garden.bloom #cal b{background:#14524a;border-radius:10px}.bloom #cal .d{box-shadow:0 0 0 2px #14524a}
+#cal .fr{position:relative;pointer-events:none}#cal .fr svg{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);overflow:visible}
+#cal .d svg{display:block;width:100%;height:auto}
+#shot{width:100%;margin-top:10px}#v-garden .pad{margin-bottom:0;position:relative;z-index:1}#strip{flex:none;height:150px;width:100%;display:block;overflow:hidden;margin-top:-14px}
+#ground{position:relative;flex:1 0 auto;background:#14524a;padding:14px 20px 20px}#ground>*{max-width:560px;margin-left:auto!important;margin-right:auto!important}#ground button{display:block}#ground button[hidden]{display:none}
+#gsum{font-size:17px;margin:0 0 4px;word-break:keep-all}
+#v-habit{background:#fff}
+#v-habit .pad{margin-top:0}
+#v-habit h2{font-size:26px;margin:18px 0 6px}
+.f{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.f input:not([type=range],[type=checkbox]),.f select{width:100%;height:48px;border:2px solid #e7b8c8;border-radius:14px;background:#fff;color:var(--ink);font:16px "Gowun Dodum",sans-serif;padding:0 12px}
+.f input[type=checkbox]{width:28px;height:28px;accent-color:var(--pink)}
+.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#v-habit .hint{margin:2px 0 12px;font-size:15px;word-break:keep-all}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px 0 14px}dt,dd{margin:0}dd{font:20px Jua,sans-serif;color:var(--pink);text-align:right}
+dialog{border:0;border-radius:26px;padding:20px;width:min(340px,calc(100vw - 40px));background:#fff;color:var(--ink);text-align:center}dialog::backdrop{background:#0b2f24b3}
+#pimg{width:100%;border-radius:16px;display:block}#ptxt{margin:10px 0;font-size:15px;word-break:keep-all}
+dialog svg{width:190px;height:190px;background:#d9f2dd;border-radius:50%;padding:14px}dialog .card{padding:0;margin:10px 0 16px}dialog button{width:100%}
+nav{flex:none;display:flex;background:#fff;border-top:1px solid #f0cfda;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--ink);border-radius:0;font-size:18px}nav button[aria-current]{color:var(--pink);box-shadow:inset 0 4px var(--pink)}
+</style>
+<section id="v-garden" class="view" hidden><svg id="meadow" aria-hidden="true"></svg><div class="pad"><div class="head"><button id="prev" aria-label="이전 달">‹</button><h2 id="mon"></h2><button id="next" aria-label="다음 달">›</button></div>
+<div id="cal"></div></div><svg id="strip" aria-hidden="true" hidden></svg><div id="ground"><p id="gsum"></p><button id="shot" class="sub" hidden>정원 그림으로 저장</button></div></section>
+<section id="v-habit" class="view" hidden><div class="pad">
+<h2>언제 웃을까요</h2>
+<div class="f"><label for="anchor">이 일 다음에</label><select id="anchor"><option value="">아직 안 정했어요</option><option>아침 양치한 뒤</option><option>커피 내린 뒤</option><option>자리에 앉은 뒤</option><option>점심 먹은 뒤</option><option>저녁 양치한 뒤</option><option>침대에 누운 뒤</option></select></div>
+<div class="f"><label for="time">알림 시각</label><input id="time" type="time" value="08:30"></div>
+<div class="f"><label for="goal">한 주 목표</label><select id="goal"><option value="3">3일</option><option value="5" selected>5일</option><option value="7">7일</option></select></div>
+<a class="btn" id="gcal" target="_blank" rel="noopener">구글 캘린더에 매일 알림 넣기</a>
+<h2>내 습관</h2><dl id="kpi"></dl>
+<div class="btns"><button id="copy" class="sub">요약 복사</button></div>
+<h2>기록과 설정</h2>
+<div class="f"><label for="spd">꽃 반응 속도</label><input id="spd" type="range" min="1" max="10" value="4"></div>
+<div class="f"><label for="dbg">점수 보기</label><input id="dbg" type="checkbox"></div>
+<div class="f"><label for="test">점수 남기기</label><input id="test" type="checkbox"></div><p class="hint">2주 시험에 참여할 때만 켜주세요. 꽃을 심을 때 웃음 점수의 평균과 최고값을 내 기록에 남기고, 끄면 바로 지워요.</p>
+<p id="where"></p>
+<div class="btns"><button id="wipe" class="sub">기록 모두 지우기</button></div>
+</div></section>
+<dialog id="dlg" aria-label="꽃 정보"><div id="dpic"></div><div id="dinfo" class="card"></div><button id="dx">닫기</button></dialog>
+<dialog id="pic" aria-label="정원 그림"><img id="pimg" alt="이 달의 정원 그림"><p id="ptxt"></p><div class="btns"><button id="psave">저장</button><button id="px" class="sub">닫기</button></div></dialog>
+<nav aria-label="화면"><button data-v="today" aria-current="page">오늘</button><button data-v="garden">정원</button><button data-v="habit">습관</button></nav>
+<script src="habit.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),vid=$('face'),H=window.Habit;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let target=.06,bloom=.06,live=false,stream=null,run=0;
+const say=t=>{$('card').hidden=true;$('say').hidden=false;if($('msg').textContent!==t)$('msg').textContent=t};
+
+/* ---------- 기록: 먼저 이 기기에 쓰고, 되면 내 계정에도 저장 ---------- */
+const LS='smile-v2',blank=()=>({days:{},set:{anchor:'',time:'08:30',goal:5,spd:4,dbg:false,test:false,salt:''},cnt:{},pend:[]});
+let S=blank(),store=null,dev='d'+Math.random().toString(36).slice(2,10),others={},synced=false;
+try{const o=JSON.parse(localStorage.getItem(LS));if(o)S={...S,...o,set:{...S.set,...o.set}};dev=localStorage.getItem('smile-dev')||dev;localStorage.setItem('smile-dev',dev)}catch{}
+if(!S.set.salt)S.set.salt=dev;let localOk=true;const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{localOk=false}};
+let chain=Promise.resolve();
+const valueOf=id=>id==='settings'?{type:'settings',...S.set}:id.startsWith('count-')?{type:'count',...S.cnt}:{type:'day',...S.days[id]};
+function save(id){if(!S.pend.includes(id))S.pend.push(id);keep();flush()}
+function flush(){if(!store||!synced)return;chain=chain.then(async()=>{while(S.pend.length){const id=S.pend[0],v=valueOf(id);
+  try{await store.doc(id).set(v)}catch(e){console.error('save',e);where();return}
+  if(JSON.stringify(v)===JSON.stringify(valueOf(id)))S.pend.shift();keep()}where()})}
+const tick=n=>{S.cnt[n]=(S.cnt[n]||0)+1;save('count-'+dev)};
+function where(){$('where').textContent=store&&synced&&!S.pend.length?'기록은 내 계정에 저장돼 다른 기기에서도 보여요. 꽃 모양과 날짜, 사용 횟수'+(S.set.test?', 웃음 점수가':'만')+' 남아요.':store&&synced?'아직 계정에 저장하지 못한 기록이 있어요. 이 기기에는 남아 있어요.':localOk?'기록은 지금 이 브라우저에만 저장돼요.':'이 브라우저에서는 기록을 저장할 수 없어요.'}
+async function connect(){try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await user?.id();if(!db||!id)return where();
+  store=db.collection('data/users/'+id);const snap=await store.get();if(snap.metadata?.fromCache)return where();
+  const days={};others={};for(const d of snap.docs){const v={...d.data()},t=v.type;delete v.type;
+   if(t==='day'&&/^\d{4}-\d\d-\d\d$/.test(d.id))days[d.id]={stage:clamp(v.stage|0,1,3),mode:v.mode==='hand'?'hand':'cam',gold:!!v.gold,...(Object.hasOwn(KINDS,v.kind)?{kind:v.kind}:{}),...(Number.isFinite(v.avg)&&Number.isFinite(v.top)?{avg:v.avg,top:v.top}:{})};
+   else if(t==='settings'&&!S.pend.includes('settings'))S.set={...S.set,...v};
+   else if(t==='count'){if(d.id!=='count-'+dev)others[d.id]=v;else if(!S.pend.includes(d.id))S.cnt=v}}
+  for(const k of S.pend)if(S.days[k]&&!(days[k]?.stage>=S.days[k].stage))days[k]=S.days[k];
+  S.days=days;S.pend=S.pend.filter(k=>!/^\d/.test(k)||days[k]===S.days[k]);synced=true;keep();flush();fields();render();where();if(!mode&&!stream)idle()
+ }catch(e){console.error('connect',e);where()}}
+
+/* ---------- 꽃: 꽃잎을 3D 곡선으로 만들고 화면에 투영 ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const col=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],t)))})`};
+/* 품종: 겹마다 [장수, 길이, 폭, 벌어진 각, 색] */
+const KINDS={
+ dahlia:{name:'분홍 다알리아',eye:['#e08a00','#ffc933'],l:[[11,1,.30,1.5,'#c2185b','#ff7aa8'],[9,.8,.27,1.36,'#d81e5b','#ff93b8'],[7,.58,.21,1.2,'#e8396f','#ffb3cb']]},
+ daisy:{name:'흰 데이지',eye:['#e08a00','#ffd23f'],big:1.5,l:[[13,1,.19,1.5,'#d5dcef','#ffffff'],[11,.86,.17,1.4,'#e4e9f6','#ffffff']]},
+ sunflower:{name:'해바라기',eye:['#5a2d0c','#8a4b16'],big:2,l:[[15,1,.20,1.5,'#f08c00','#ffd43b'],[13,.86,.18,1.38,'#f59f00','#ffe066']]},
+ aster:{name:'보라 아스터',eye:['#e08a00','#ffd23f'],big:1.2,l:[[15,1,.15,1.5,'#5b3cc4','#a78bfa'],[13,.8,.14,1.38,'#6d4bd8','#c4b0ff']]},
+ gerbera:{name:'주황 거베라',eye:['#7a2e00','#c2570c'],big:1.3,l:[[12,1,.22,1.5,'#d9480f','#ff922b'],[10,.82,.2,1.38,'#e8590c','#ffa94d'],[8,.5,.14,1.2,'#f76707','#ffc078']]},
+ camellia:{name:'빨간 동백',eye:['#e08a00','#ffe066'],big:1.5,l:[[6,.95,.46,1.42,'#9b1028','#e5383b'],[5,.72,.38,1.25,'#b3152f','#f25c5e']]},
+ cornflower:{name:'파란 수레국화',eye:['#1b2a7a','#5c6bd6'],big:1.1,l:[[14,1,.13,1.5,'#1c5fc4','#6fb1ff'],[12,.74,.12,1.25,'#174ea6','#8cc4ff'],[9,.48,.1,1,'#3b2fa0','#9a8cf5']]},
+ tulip:{name:'노란 튤립',eye:['#5a4a00','#a88b00'],big:.8,l:[[6,1,.44,.72,'#f0a500','#ffe34d'],[5,.92,.42,.5,'#f7b500','#fff08a']]},
+ peony:{name:'자주 작약',eye:['#e08a00','#ffd23f'],l:[[8,1,.42,1.5,'#7d1158','#d64fa0'],[9,.84,.36,1.32,'#8f1866','#e06bb2'],[8,.66,.3,1.1,'#a3227a','#ea8cc6'],[6,.46,.22,.85,'#b52d8a','#f3aed8']]},
+ lotus:{name:'연분홍 연꽃',eye:['#a8a000','#ffe34d'],big:1.4,l:[[10,1,.27,1.38,'#f29bb8','#fff0f4'],[8,.86,.26,1.05,'#ef8fb0','#fff5f8'],[6,.7,.24,.75,'#ea7ea3','#ffffff']]},
+ anemone:{name:'남색 아네모네',eye:['#11112b','#3a3a72'],big:1.7,l:[[8,1,.38,1.5,'#26309c','#6d7df0'],[7,.78,.34,1.36,'#2f3bb0','#8d9bff']]},
+ rose:{name:'살구 장미',eye:['#d9653b','#ffc2a1'],big:.6,l:[[7,.95,.46,1.42,'#e8794a','#ffc9a8'],[6,.8,.42,1.15,'#ec8557','#ffd4b8'],[5,.64,.36,.85,'#f0936a','#ffdfc8'],[4,.48,.28,.55,'#f3a37e','#ffe9d8']]},
+ cherry:{name:'벚꽃',tag:'봄꽃',eye:['#c2255c','#ff8fb3'],big:.9,l:[[5,1,.46,1.5,'#f28bb0','#ffe9f0']]},
+ lily:{name:'흰 백합',tag:'여름꽃',eye:['#e08a00','#ffd23f'],big:.6,l:[[3,1,.36,1.45,'#b9cf9a','#ffffff'],[3,.96,.4,1.3,'#cfe0b5','#ffffff']]},
+ cosmos:{name:'코스모스',tag:'가을꽃',eye:['#e0a800','#ffd23f'],big:1.2,l:[[8,1,.36,1.5,'#c2327f','#ffb3d6']]},
+ poinsettia:{name:'포인세티아',tag:'겨울꽃',eye:['#5f8f1f','#ffe34d'],big:.9,l:[[7,1,.27,1.5,'#1d6b35','#4caf50'],[8,.88,.26,1.42,'#a30f1f','#f03e3e'],[6,.58,.22,1.25,'#b81226','#ff6b6b']]},
+ rainbow:{name:'무지개꽃',tag:'희귀한 꽃',eye:['#ffffff','#fff3b0'],l:[[12,1,.25,1.5,'#d6336c','#ff8a5c'],[11,.82,.23,1.4,'#f59f00','#ffe66d'],[9,.64,.21,1.28,'#2b9348','#8ce99a'],[8,.46,.17,1.12,'#1c7ed6','#8fd0ff']]},
+ moon:{name:'달빛꽃',tag:'희귀한 꽃',eye:['#7d8bd1','#fffbe0'],big:1.4,l:[[9,1,.3,1.5,'#7f9be8','#f4f8ff'],[8,.8,.28,1.34,'#93aef0','#ffffff'],[6,.56,.22,1.1,'#b4c6f7','#ffffff']]},
+ aurora:{name:'오로라꽃',tag:'희귀한 꽃',eye:['#0b7285','#c5fff3'],l:[[13,1,.22,1.5,'#6a3fd1','#4be3c1'],[11,.8,.21,1.36,'#4b5be0','#7df0d2'],[8,.56,.18,1.18,'#1098ad','#c3fae8']]}};
+const GOLD={name:'황금 다알리아',eye:['#9a5b00','#fff3b0'],l:[[11,1,.30,1.5,'#d98a00','#ffe27a'],[9,.8,.27,1.36,'#e89b00','#ffeb99'],[7,.58,.21,1.2,'#f2ad14','#fff3bf']]};
+/* 꽃말과 한마디. 희귀 꽃과 황금 꽃의 꽃말은 이 앱에서 지은 것 */
+const MEAN={dahlia:['감사, 우아함','고마운 사람을 떠올리며 웃은 날이에요.'],daisy:['순진, 평화','아이처럼 편안하게 웃은 날이에요.'],sunflower:['동경, 기다림','밝은 쪽을 바라본 날이에요.'],aster:['믿는 사랑, 추억','오래 기억하고 싶은 웃음이에요.'],gerbera:['신비','왜 웃었는지 몰라도 좋은 날이에요.'],camellia:['겸손한 아름다움','조용히 웃어도 충분히 예뻐요.'],cornflower:['행복, 섬세, 유쾌','작은 웃음이 하루를 가볍게 해요.'],tulip:['당신의 미소에 햇살이 있어요','오늘의 웃음에 딱 맞는 꽃이에요.'],peony:['수줍음','수줍게 웃어도 꽃은 활짝 펴요.'],lotus:['청결, 신성','맑은 마음으로 웃은 날이에요.'],anemone:['기대','내일은 또 어떤 꽃이 필까요?'],rose:['감사','나에게도 고맙다고 말해주세요.'],cherry:['정신의 아름다움','봄처럼 환하게 웃은 날이에요.'],lily:['순수한 사랑','꾸미지 않은 웃음이 제일 좋아요.'],cosmos:['순정','바람에 살랑이듯 가볍게 웃은 날이에요.'],poinsettia:['축복','추운 날을 데워준 웃음이에요.'],rainbow:['비 갠 뒤의 웃음','흐린 날이 있어서 더 반가운 꽃이에요.'],moon:['고요한 기쁨','아무도 안 봐도 혼자 빛나는 웃음이에요.'],aurora:['뜻밖의 행운','좀처럼 만나기 힘든 꽃을 만났어요.'],gold:['스스로와 지킨 약속','이번 주 목표를 채운 날에 피었어요.']};
+let kind=KINDS.dahlia;
+const layersOf=K=>K.l.map((a,i)=>({n:a[0],len:a[1],w:a[2],open:a[3],shut:.1-i*.02,c:[a[4],a[5]]}));
+let bits=[];
+function petal(L,i,b,k,R,tilt,t){
+ const o=clamp(b*1.35-k*.16),e=o*o*(3-2*o),a=i/L.n*Math.PI*2+k*.35;
+ const len=R*L.len*mix(.62,1,e),W=R*L.w*mix(.5,1,e),pts=[],N=12;
+ const breathe=still?0:Math.sin(t*1.4+i)*.025*e;
+ let r=R*.05,y=0;const ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(tilt),st=Math.sin(tilt);
+ const proj=(x,y,z)=>[x,-(y*ct)+z*st,z*ct+y*st];
+ const Lft=[],Rgt=[];let mid;
+ for(let j=0;j<=N;j++){const u=j/N;
+  const th=mix(L.shut,L.open,e)+breathe+mix(.55-1.1*u,-.35+.6*u,e);
+  if(j){r+=Math.sin(th)*len/N;y+=Math.cos(th)*len/N}
+  const w=W*Math.pow(Math.sin(Math.PI*Math.pow(u*.96+.02,.8)),.75),cup=w*mix(.75,.22,e);
+  Lft.push(proj(ca*r-sa*w-ca*cup,y,sa*r+ca*w-sa*cup));
+  Rgt.push(proj(ca*r+sa*w-ca*cup,y,sa*r-ca*w-sa*cup));
+  const m=proj(ca*r,y,sa*r);pts.push(m);if(j===6)mid=m;}
+ return{L:Lft,R:Rgt.reverse(),mid:pts,z:mid[2],c:L.c,sh:(ca+1)/2}
+}
+function path(p){g.beginPath();p.forEach((q,i)=>{if(!i)return g.moveTo(q[0],q[1]);const n=p[i+1]||q;g.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)});g.closePath()}
+function leaf(x,y,s,d){g.save();g.translate(x,y);g.scale(d*s,s);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(.3,-.55,.9,-.6,1.2,-.35);g.bezierCurveTo(.95,.05,.4,.2,0,0);g.fillStyle=d>0?'#2f9e52':'#1f7f45';g.fill();
+ g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.6,-.3,1.2,-.35);g.lineWidth=.025;g.strokeStyle='#8fd694';g.stroke();g.restore()}
+function hill(w,h,y,amp,ph,c){g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+20;x+=20)g.lineTo(x,y+Math.sin(x/w*4+ph)*amp);g.lineTo(w,h);g.fillStyle=c;g.fill()}
+function draw(t){
+ const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ g.setTransform(d,0,0,d,0,0);const b=bloom;
+ let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,col('#17595f','#1c8fb0',b));sky.addColorStop(1,col('#3a8f86','#ffd86b',b));g.fillStyle=sky;g.fillRect(0,0,w,h);
+ const R=Math.min(w*.40,h*.32),cx=w/2,cy=h*($('card').hidden?.49:.42)+R*.12;
+ g.fillStyle=`rgba(255,236,150,${.10+.22*b})`;for(const s of[1.15,1.5,1.95]){g.beginPath();g.arc(cx,cy,R*s*mix(.6,1,b),0,7);g.fill()}
+ hill(w,h,h*.80,10,1,col('#1d6a5c','#5fb56a',b));hill(w,h,h*.88,8,3.2,col('#14524a','#2f8f55',b));
+ const sway=still?0:Math.sin(t*.9)*R*.03,hx=cx+sway;
+ g.lineCap='round';g.beginPath();g.moveTo(cx,h+10);g.quadraticCurveTo(cx-R*.12,h*.8,hx,cy);g.lineWidth=R*.09;g.strokeStyle='#1f7f45';g.stroke();
+ leaf(cx-R*.03,h*.90,R*.55,1);leaf(cx-R*.05,h*.93,R*.6,-1);
+ const tilt=mix(.22,.98,b);g.save();g.translate(hx,cy+R*.35*(1-b));
+ g.beginPath();g.ellipse(0,0,R*.16,R*.15,0,0,7);g.fillStyle='#2f9e52';g.fill();
+ const ps=[];layersOf(kind).forEach((L,k)=>{for(let i=0;i<L.n;i++)ps.push(petal(L,i,b,k,R,tilt,t))});
+ ps.sort((p,q)=>p.z-q.z);ps.push({core:1});
+ for(const p of ps){if(p.core){if(b<.55)continue;const s=R*.19*(kind.big||1)*clamp((b-.55)*2.8);g.beginPath();g.ellipse(0,-R*.06,s,s*.85,0,0,7);g.fillStyle=kind.eye[0];g.fill();
+   for(let i=0;i<46;i++){const q=i*2.4,r=s*Math.sqrt(i/46);g.beginPath();g.arc(Math.cos(q)*r,-R*.07+Math.sin(q)*r*.85,s*.1,0,7);g.fillStyle=i%3?kind.eye[1]:kind.eye[0];g.fill()}continue}
+  const m0=p.mid[0],m1=p.mid[12],gr=g.createLinearGradient(m0[0],m0[1],m1[0]+.01,m1[1]);
+  gr.addColorStop(0,p.c[0]);gr.addColorStop(1,p.c[1]);path([...p.L,...p.R]);g.fillStyle=gr;g.fill();
+  g.fillStyle=`rgba(90,0,50,${.20*p.sh})`;g.fill();g.lineWidth=1;g.strokeStyle='rgba(140,10,70,.35)';g.stroke();
+  g.beginPath();p.mid.slice(1,10).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.4;g.stroke()}
+ g.restore();
+ if(!still){if(b>.72&&bits.length<40&&Math.random()<.35)bits.push({x:hx+(Math.random()-.5)*R,y:cy,vx:(Math.random()-.5)*1.4,vy:-1-Math.random()*1.6,l:1,s:2+Math.random()*4});
+  bits=bits.filter(p=>p.l>0);for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.l-=.009;g.globalAlpha=clamp(p.l);g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fillStyle='#fff3b0';g.fill()}g.globalAlpha=1}
+}
+
+let last=0;
+function frame(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;
+ const k=S.set.spd*(target>bloom?1:.45);bloom+=(target-bloom)*(1-Math.exp(-k*dt));
+ if(!$('v-today').hidden)draw(ms/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- 웃음 읽기 ---------- */
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('load '+src));document.head.append(s)});
+let ready;
+const load=()=>ready??=(async()=>{
+ await Promise.all([script('face-api.js'),script('models.js')]);
+ const f=window.faceapi;
+ const bin=n=>Uint8Array.from(atob(SMILE_MODELS[n]),c=>c.charCodeAt(0));
+ const put=async(net,n)=>net.loadFromWeightMap(await f.tf.io.decodeWeights(bin(n+'.bin').buffer,JSON.parse(new TextDecoder().decode(bin(n+'-weights_manifest.json'))).flatMap(m=>m.weights)));
+ try{await f.tf.setBackend('webgl')}catch{await f.tf.setBackend('cpu')}await f.tf.ready();
+ await put(f.nets.tinyFaceDetector,'tiny_face_detector_model');await put(f.nets.faceLandmark68Net,'face_landmark_68_model');await put(f.nets.faceExpressionNet,'face_expression_model');
+ return f})().catch(e=>{ready=null;throw e});
+/* 눈 바깥 꼬리 사이 거리를 1로 놓고 입 너비와 입꼬리 높이를 잰다 */
+function measure(r){const p=r.landmarks.positions,a=p[36],b=p[45],dx=b.x-a.x,dy=b.y-a.y,e=Math.hypot(dx,dy)||1,down=q=>(-(q.x-a.x)*dy+(q.y-a.y)*dx)/(e*e);
+ return{h:r.expressions.happy,w:Math.hypot(p[54].x-p[48].x,p[54].y-p[48].y)/e,r:(down(p[51])+down(p[57]))/2-(down(p[48])+down(p[54]))/2}}
+const median=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+function score(m,z){const shape=clamp(((m.w-z.w)/.16+(m.r-z.r)/.09)/2),happy=clamp((m.h-z.h)/Math.max(.25,1-z.h));return clamp(.6*shape+.4*happy)}
+
+/* ---------- 오늘의 10초 ---------- */
+const NEED=10,LOST=15,REST={1:.3,2:.6,3:1};
+const TIPS=['가장 최근에 크게 웃었던 순간을 떠올려보세요','좋아하는 사람 얼굴을 떠올려보세요','눈까지 같이 웃어보세요','오늘 고마웠던 일을 하나 떠올려보세요','어릴 때 제일 웃겼던 친구를 떠올려보세요','거울 보듯 나에게 웃어주세요','웃긴 표정을 한 번 짓고 시작해보세요'];
+let mode=null,sum=[],got=0,lostFor=0,prevT=0;
+const bar=v=>{$('bar').firstElementChild.style.width=v*100+'%';$('bar').setAttribute('aria-valuenow',Math.round(v*NEED))};
+const tDay=()=>H.today();
+function idle(text,planted){
+ const t=tDay(),d=S.days[t],left=S.set.goal-H.count(S.days,t);kind=d?.gold?GOLD:KINDS[H.kindOf(S.days,t,S.set.salt)];
+ target=d?REST[d.stage]:.06;bar(d?1:0);
+ $('go').hidden=$('hand').hidden=false;$('go').disabled=false;$('stop').hidden=$('handrow').hidden=true;
+ $('go').textContent=d?'한 번 더 웃기':'오늘의 웃음 시작';
+ const n=H.count(S.days,t),fresh=!Object.keys(S.days).length;$('top').hidden=$('wk').hidden=false;
+ $('top').textContent=fresh?'활짝웃기':`이번 주 ${n}송이`;$('wk').textContent=fresh?'하루 10초, 웃으면 꽃이 피어요':left>0?`목표까지 ${left}송이`:'목표를 채웠어요';
+ say(text||(!d&&H.RARE.includes(H.kindOf(S.days,t,S.set.salt))?'희귀한 봉오리가 맺혔어요. 웃을 때까지 기다릴게요':d?'오늘 꽃은 심었어요. 내일 또 만나요':S.set.anchor?`${S.set.anchor} 10초, 웃어볼까요?`:'준비되면 시작을 눌러주세요'))
+ if(d&&(!text||planted)){info($('card'),t,d,text||'내일 또 만나요');$('card').hidden=false;$('say').hidden=true}}
+function begin(m){mode=m;sum=[];got=0;lostFor=0;prevT=performance.now();target=0;bar(0);kind=KINDS[H.kindOf(S.days,tDay(),S.set.salt)];
+ $('go').hidden=$('hand').hidden=true;$('stop').hidden=false;$('top').hidden=$('wk').hidden=true;tick('start')}
+function release(){live=false;run++;mode=null;stream?.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true}
+function step(v,seen){ /* v: 0~1, seen: 얼굴이 보이거나 손으로 밀고 있음 */
+ const now=performance.now(),dt=Math.min(1.5,(now-prevT)/1000);prevT=now;target=v;
+ if(!seen){lostFor+=dt;if(lostFor>LOST){tick('fail');release();idle('얼굴을 찾지 못해 멈췄어요. 기록에는 영향이 없어요')}return}
+ lostFor=0;got+=dt;sum.push(v);bar(clamp(got/NEED));if(got>=NEED)finish()}
+function finish(){
+ const top=sum.slice().sort((a,b)=>b-a).slice(0,Math.ceil(sum.length/2)),v=top.reduce((a,b)=>a+b,0)/top.length;
+ const t=tDay(),had=S.days[t],kd=H.kindOf(S.days,t,S.set.salt),m=mode,firstEver=!Object.keys(S.days).length;
+ const d=S.days[t]=H.plant(S.days,t,H.stageOf(v),m,S.set.goal,kd);if(d!==had){delete d.avg;delete d.top;if(S.set.test&&m==='cam'){d.avg=Math.round(sum.reduce((a,b)=>a+b,0)/sum.length*100);d.top=Math.round(Math.max(...sum)*100)}}tick('done');release();if(d!==had)save(t);if(firstEver)save('settings');
+ idle(had?(d!==had?'더 활짝 피었어요!':'오늘의 꽃은 그대로 두었어요'):H.monthFull(S.days,t.slice(0,7))?'한 달을 모두 웃었어요! 정원이 꽃으로 가득해요':H.frame(S.days,t)==='full'?'한 주 내내 웃었어요! 정원 테두리에 꽃이 피었어요':d.gold?'목표 달성! 정원에 덩굴이 자랐어요':'정원에 심었어요',true);
+ $('note').textContent=firstEver||!S.set.anchor?'습관 탭에서 언제 웃을지 정해두면 내일도 잊지 않아요.':'영상은 이 기기 안에서만 처리하고 저장하지 않아요.';render()}
+let zero=null,samples=[],since=0;
+const med=k=>median(samples.map(s=>s[k]));
+async function loop(f,id){
+ const opt=new f.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4}),tip=TIPS[H.hash(tDay())%TIPS.length];zero=null;samples=[];since=0;let miss=0,again=false;
+ while(live&&id===run){
+  let r;try{r=await f.detectSingleFace(vid,opt).withFaceLandmarks().withFaceExpressions()}catch(e){console.error(e);if(id===run){tick('fail');release();idle('웃음을 읽다가 멈췄어요. 다시 눌러주세요')}return}
+  if(!live||id!==run)return;
+  if(!r){if(++miss>3)say('얼굴이 안 보여요. 밝은 곳에서 화면 가운데로 와주세요');step(target*.8,false)}
+  else{miss=0;const m=measure(r);
+   if(!zero){const now=performance.now();since||=now;prevT=now;lostFor=0;samples.push(m);const left=3-(now-since)/1000;say(`${again?'벌써 웃고 있네요! 잠깐만 힘을 빼주세요':'편한 얼굴로 있어주세요'} ${Math.max(1,Math.ceil(left))}`);
+    if(left<=0&&samples.length>=4){if(med('h')>.7&&!again){again=true;samples=[];since=0}else zero={h:med('h'),w:med('w'),r:med('r')}}}
+   else{const v=score(m,zero);say(S.set.dbg?`점수 ${Math.round(v*100)}`:got<3?tip:v>.6?'활짝 피고 있어요!':v>.3?'좋아요, 그대로!':'천천히 웃어도 괜찮아요');step(v,true)}}
+  await new Promise(r=>setTimeout(r,40))}
+}
+const mark=v=>{try{v?sessionStorage.setItem('ask','1'):sessionStorage.removeItem('ask')}catch{}};
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('hand').hidden=true;say('카메라를 여는 중');mark(1);tick('camAsk');const id=++run;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new DOMException('','NotAllowedError');
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});mark(0);
+  if(id!==run){st.getTracks().forEach(x=>x.stop());return}
+  stream=st;tick('camOk');vid.srcObject=stream;vid.hidden=false;$('go').hidden=true;$('stop').hidden=false;await vid.play();
+  say('준비하는 중이에요. 처음엔 조금 걸려요');const f=await load();if(id!==run)return;
+  live=true;begin('cam');loop(f,id);
+ }catch(e){if(id!==run)return;console.error(e);mark(0);release();
+  idle(e.name==='NotAllowedError'?'여기선 카메라를 쓸 수 없어요. 손으로 피우거나 사파리, 크롬에서 열어주세요':e.name==='NotFoundError'?'카메라가 없어요. 손으로 피워보세요':'준비하지 못했어요. 연결을 확인하고 다시 눌러주세요')}
+};
+$('hand').onclick=()=>{const id=++run;begin('hand');$('amt').value=0;$('handrow').hidden=false;$('amt').focus();say('천천히 밀어 10초 동안 피워주세요');
+ const go=()=>{if(id!==run)return;const v=$('amt').value/100;if(v>.05)step(v,true);else{prevT=performance.now();target=v}if(id===run)setTimeout(go,100)};go()};
+$('stop').onclick=()=>{release();idle('괜찮아요. 하고 싶을 때 다시 눌러주세요')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream||mode){release();idle('잠시 멈췄어요. 다시 시작해주세요')}}else if(!mode&&!stream){idle();render()}});
+
+/* ---------- 정원과 습관 ---------- */
+let shown=tDay().slice(0,7),calW=0;
+const ro=new ResizeObserver(()=>{const w=$('cal').clientWidth;if(w&&w!==calW){calW=w;render()}});ro.observe($('cal'));
+function mini(k,d){const K=flowerOf(k,d),o=K.l[0],i=K.l.at(-1);
+ if(d.stage===1)return`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 40V24" stroke="#bfe8a6" stroke-width="3"/><path d="M20 6c9 8 8 20 0 21-8-1-9-13 0-21" fill="${o[5]}"/><path d="M20 10c4 6 4 14 0 17-4-3-4-11 0-17" fill="${o[4]}"/></svg>`;
+ const R=d.stage===3?17:12,ring=(n,r,w,c,s)=>Array.from({length:n},(_,j)=>`<ellipse cx="20" cy="${20-r/2}" rx="${w}" ry="${r/2}" fill="${c}" stroke="${s}" stroke-width=".5" transform="rotate(${j*360/n} 20 20)"/>`).join('');
+ return`<svg viewBox="0 0 40 40" aria-hidden="true">${ring(o[0],R,R*o[2]*.8,o[5],o[4])}${ring(i[0],R*.62,R*i[2]*.75,i[4],o[4])}<circle cx="20" cy="20" r="${R*.2*(K.big||1)}" fill="${K.eye[1]}"/></svg>`}
+const idOf=(k,d)=>d.gold?'gold':d.kind||H.legacy(k),flowerOf=(k,d)=>d.gold?GOLD:KINDS[idOf(k,d)];
+function info(el,k,d,note){const id=idOf(k,d),K=flowerOf(k,d),own=d.gold||H.RARE.includes(id);
+ el.innerHTML=`${K.tag||d.gold?`<em>${d.gold?'목표 달성 꽃':K.tag}</em>`:''}<strong>${K.name}</strong><p>${own?'이 정원의 꽃말':'꽃말'}: ${MEAN[id][0]}</p><p>${MEAN[id][1]}</p>${note?`<p class="n">${note}</p>`:''}`}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'아직 없음',yn=v=>v===null?'아직 없음':v?'웃었어요':'쉬었어요';
+/* 한 주 테두리: 둥근 사각형을 따라 덩굴을 두르고, full이면 그 주에 핀 꽃을 차례로 단다 */
+const petalOf=K=>K.name==='포인세티아'?K.l[1]:K.l[0];
+function wreath(w,h,f,ks){const p=5,R=16,a=w-2*p-2*R,b=h-2*p-2*R,q=Math.PI*R/2,L=2*(a+b)+4*q;
+ const at=s=>{const seg=[[a,p+R,p,1,0],[q,w-p-R,p+R,-90],[b,w-p,p+R,0,1],[q,w-p-R,h-p-R,0],[a,w-p-R,h-p,-1,0],[q,p+R,h-p-R,90],[b,p,h-p-R,0,-1],[q,p+R,p+R,180]];
+  for(const g of seg){if(s>g[0]){s-=g[0];continue}if(g.length===5)return[g[1]+g[3]*s,g[2]+g[4]*s,Math.atan2(g[4],g[3])*180/Math.PI];const t=(g[3]+s/g[0]*90)*Math.PI/180;return[g[1]+R*Math.cos(t),g[2]+R*Math.sin(t),t*180/Math.PI+90]}return[p+R,p,0]};
+ const full=f==='full',n=Math.round(L/(full?23:20)),T=(x,y,r)=>`transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})"`;let o='';
+ for(let i=0;i<n;i++){const[x,y,r]=at((i+.5)*L/n);o+=`<path ${T(x,y,r+(i%2?35:-35))} d="M0 0q5-5 10 0q-5 5-10 0" fill="${i%2?'#8fd694':'#b9e8a4'}"/>`}
+ if(full)for(let i=0;i<n;i++){const[x,y,r]=at(i*L/n),K=ks[i%ks.length],l=petalOf(K),c=Math.min(l[0],8),z=i%2?7:8.5;
+  o+=`<g ${T(x,y,r)}>${Array.from({length:c},(_,j)=>`<ellipse cy="${-z*.55}" rx="${z*(c<7?.42:.3)}" ry="${z*.5}" fill="${l[5]}" stroke="${l[4]}" stroke-width=".6" transform="rotate(${j*360/c})"/>`).join('')}<circle r="${z*.28}" fill="${K.eye[1]}"/></g>`}
+ return`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="${p}" y="${p}" width="${w-2*p}" height="${h-2*p}" rx="${R}" fill="none" stroke="#8fd694" stroke-width="2.5"/>${o}</svg>`}
+/* 한 달을 모두 웃으면 그 달에 핀 꽃으로 정원 전체를 채운다. 자리는 달마다 고정 */
+const monthKinds=()=>[...new Set(Object.keys(S.days).filter(k=>k.startsWith(shown)).sort().map(k=>flowerOf(k,S.days[k])))];
+/* w×h 자리를 꽃으로 채운다. part가 1이면 가득, 그보다 작으면 아래쪽부터 그 비율만큼. 자리는 달마다 고정이라 하루에 조금씩 늘기만 한다 */
+function field(w,h,part,id,sc=1){const Ks=monthKinds(),g=42*sc;if(!Ks.length)return'';
+ let sd=H.hash(shown);const rd=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const defs='<defs>'+Ks.map((K,i)=>{const l=petalOf(K),q=K.l.at(-1),c=Math.min(l[0],12),ring=(n,R,wd,f)=>Array.from({length:n},(_,j)=>`<ellipse cy="${-R/2}" rx="${wd}" ry="${R/2}" fill="${f}" stroke="${l[4]}" stroke-width=".5" transform="rotate(${j*360/n})"/>`).join('');return`<g id="${id}${i}"><path d="M0 0q16-16 26-4q-14 12-26 4M0 0q-16 16-26 4q14-12 26-4" fill="#14703c"/>${ring(c,17,17*l[2]*.8,l[5])}${ring(Math.min(q[0],9),10,10*q[2]*.75,q[4])}<circle r="${3.4*(K.big||1)}" fill="${K.eye[1]}"/></g>`}).join('')+'</defs>';
+ let spots=[],row=0;for(let y=h;y>-g;y-=g*.8,row++)for(let x=(row&1)*g/2;x<w+g;x+=g)spots.push({x:x+(rd()*14-7)*sc,y:y+(rd()*14-7)*sc,a:rd()*60,z:(.95+rd()*.6)*sc,f:rd(),o:row+rd()*1.6});
+ if(part<1)spots=spots.sort((a,b)=>a.o-b.o).slice(0,Math.max(2,Math.round(spots.length*part)));
+ return defs+spots.sort((a,b)=>a.y-b.y).map(t=>`<use href="#${id}${Math.floor(t.f*Ks.length)}" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${Math.round(t.a)}) scale(${t.z.toFixed(2)})"/>`).join('')}
+function meadow(part){const v=$('v-garden'),el=$('meadow'),st=$('strip');el.innerHTML=st.innerHTML='';el.style.height=0;st.toggleAttribute('hidden',!(part>0&&part<1));if(!part||!v.clientWidth)return;
+ const w=v.clientWidth;if(part<1){const h=st.clientHeight;st.setAttribute('viewBox',`0 0 ${w} ${h}`);st.innerHTML=field(w,h,part,'st');return}
+ const h=Math.max(v.scrollHeight,v.clientHeight);el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.style.height=h+'px';el.innerHTML=field(w,h,1,'fl')}
+/* 정원 그림: 날짜 숫자와 개인 정보 없이 꽃만 담는다 */
+async function picture(){const W=1080,HH=1350,[y,m]=shown.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7,rows=Math.ceil((n+off)/7),c=126,gx=10,x0=(W-7*c-6*gx)/2,ks=Array.from({length:n},(_,i)=>H.key(new Date(y,m-1,i+1))),sum=ks.filter(k=>S.days[k]).length,y0=215,rh=rows>5?126:142;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}"><rect width="${W}" height="${HH}" fill="#2f8f55"/>`;
+ o+=sum===n?field(W,HH,1,'p',2.1):`<svg x="0" y="1010" width="${W}" height="340" viewBox="0 0 ${W} 340">${field(W,340,sum/n,'p',2.1)}</svg>`;
+ ks.forEach((k,i)=>{const X=x0+(i+off)%7*(c+gx),Y=y0+Math.floor((i+off)/7)*rh,d=S.days[k];o+=`<rect x="${X}" y="${Y}" width="${c}" height="${rh-12}" rx="24" fill="#257a47"/>`;if(d)o+=mini(k,d).replace('<svg ',`<svg x="${X+(c-(rh-24))/2}" y="${Y+6}" width="${rh-24}" height="${rh-24}" `)});
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(o+'</svg>');await img.decode();
+ const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const g=cv.getContext('2d');g.drawImage(img,0,0);
+ g.fillStyle='#14524a';g.beginPath();g.roundRect(x0,46,W-2*x0,138,69);g.fill();try{await document.fonts.load('64px Jua','월의 정원')}catch{}
+ g.fillStyle='#fff';g.textBaseline='middle';g.font='64px Jua,sans-serif';g.textAlign='left';g.fillText(`${m}월의 정원`,x0+48,118);g.textAlign='right';g.font='40px Jua,sans-serif';g.fillText(`활짝웃기 ${sum}송이`,W-x0-48,118);
+ return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error('png')),'image/png'))}
+const ST=['','봉오리','반쯤 핀 꽃','활짝 핀 꽃'];
+const counts=()=>[S.cnt,...Object.values(others)].reduce((a,c)=>{for(const k in c)if(typeof c[k]==='number')a[k]=(a[k]||0)+c[k];return a},{});
+function render(){
+ const t=tDay(),[y,m]=shown.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
+ $('mon').textContent=`${y}년 ${m}월`;$('next').disabled=shown>=t.slice(0,7);
+ let sum=0,out=[...'월화수목금토일'].map((x,c)=>`<b style="grid-area:1/${c+1}">${x}</b>`).join('');let full=0;
+ for(let i=1;i<=n;i++){const k=H.key(new Date(y,m-1,i)),d=S.days[k];if(d)sum++;const lab=`${m}월 ${i}일`;const at=`style="grid-area:${2+Math.floor((i-1+off)/7)}/${1+(i-1+off)%7}"`;out+=d?`<button ${at} class="d ${k===t?'now':''}" data-k="${k}" aria-label="${lab} ${flowerOf(k,d).name}, ${ST[d.stage]}">${i}${mini(k,d)}</button>`:`<div ${at} class="d ${k===t?'now':k>t?'off':''}" aria-label="${lab}" role="img">${i}</div>`}
+ const W=$('cal').clientWidth,ch=(W-30)/7/.66;
+ for(let w=0;W&&w*7<n+off;w++){const k=H.key(new Date(y,m-1,1-off+w*7)),f=H.frame(S.days,k);if(!f)continue;if(f==='full')full++;
+  out+=`<div class="fr" style="grid-area:${w+2}/1/${w+3}/8" role="img" aria-label="${f==='full'?'한 주 내내 웃은 주':'목표를 채운 주'}">${wreath(W+20,ch+20,f,H.week(k).filter(x=>S.days[x]).map(x=>flowerOf(x,S.days[x])))}</div>`}
+ $('cal').innerHTML=out;const all=H.monthFull(S.days,shown);$('v-garden').classList.toggle('bloom',all);$('gsum').textContent=all?`${m}월 한 달을 모두 웃었어요! ${sum}송이가 피어 정원이 꽃으로 가득해요. 꽃을 누르면 이름과 꽃말을 볼 수 있어요.`:sum?`이 달에 ${sum}송이가 피었어요.${full?` 한 주 내내 웃은 주가 ${full}번 있어요.`:''} 꽃을 누르면 이름과 꽃말을 볼 수 있어요.`:'아직 빈 정원이에요. 첫 꽃을 심어보세요.';
+ $('shot').hidden=!sum;meadow(sum/n);
+ const s=H.stats(S.days,S.set.goal,t),c=counts();
+ const rows=[['심은 꽃',s.total+'송이'],['이번 주',`${s.thisWeek} / ${S.set.goal}일`],['목표를 채운 주',s.weeks?`${s.hit} / ${s.weeks}주`:'아직 없음'],['쉬고 이틀 안에 돌아온 비율',pct(s.back,s.rests)],['시작해서 끝까지 웃은 비율',pct(c.done||0,c.start||0)]];
+ $('kpi').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const p=n=>String(n).padStart(2,'0'),[hh,mm]=(S.set.time||'08:30').split(':').map(Number),st=new Date();st.setDate(st.getDate()+(st.getHours()*60+st.getMinutes()>=hh*60+mm?1:0));
+ const day=H.key(st).replaceAll('-',''),e=hh*60+mm+5,end=e>=1440?`${H.add(H.key(st),1).replaceAll('-','')}T${p((e-1440)/60|0)}${p(e%60)}00`:`${day}T${p(e/60|0)}${p(e%60)}00`;
+ const q=new URLSearchParams({action:'TEMPLATE',text:'활짝웃기 10초',dates:`${day}T${p(hh)}${p(mm)}00/${end}`,recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:(S.set.anchor?S.set.anchor+' ':'')+'10초만 웃어요. '+(window.claude?'https://claude.ai/artifact/JTzbwsEJBK1sB84y6QavWX':location.href.split('#')[0])});
+ $('gcal').href='https://calendar.google.com/calendar/render?'+q}
+const F={anchor:'value',time:'value',goal:'value',spd:'value',dbg:'checked',test:'checked'};
+function fields(){for(const k in F)$(k)[F[k]]=S.set[k]}
+for(const k in F)$(k).onchange=e=>{let v=e.target[F[k]];if(k==='goal'||k==='spd')v=+v;if(k==='time'&&!v)return;S.set[k]=v;save('settings');if(k==='test'){if(!v)for(const x in S.days)if('avg'in S.days[x]){const{avg,top,...o}=S.days[x];S.days[x]=o;save(x)}where()}render();if(!mode&&!stream)idle()};
+$('gcal').onclick=()=>tick('remind');
+const shift=n=>{const[y,m]=shown.split('-').map(Number);shown=H.key(new Date(y,m-1+n,1)).slice(0,7);render()};
+$('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k,d=S.days[k];if(!d)return;const[,m,dd]=k.split('-').map(Number);
+ $('dpic').innerHTML=mini(k,d);info($('dinfo'),k,d,`${m}월 ${dd}일, ${ST[d.stage]}`);$('dlg').showModal()};
+$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+let shot=null,shotUrl='';
+$('shot').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='그리는 중이에요';try{shot=await picture();URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(shot);$('pimg').src=shotUrl;$('ptxt').textContent='휴대폰에서는 그림을 길게 눌러도 저장할 수 있어요.';$('pic').showModal();tick('shot')}catch(x){console.error(x);b.textContent='그리지 못했어요. 다시 눌러주세요';b.disabled=false;return}b.disabled=false;b.textContent='정원 그림으로 저장'};
+$('psave').onclick=async()=>{const name=`활짝웃기-${shown}.png`;try{
+  if(window.claude){const d=await window.claude.use('downloads');if(!d)throw Error('none');await d.save({filename:name,data:shot})}
+  else{const f=new File([shot],name,{type:'image/png'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=shotUrl;a.download=name;a.click()}}
+  $('ptxt').textContent='저장했어요.'}catch(x){if(x?.name!=='AbortError')$('ptxt').textContent='여기서는 바로 저장할 수 없어요. 그림을 길게 누르거나 오른쪽 클릭해 저장해 주세요.'}};
+$('px').onclick=()=>$('pic').close();
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+$('copy').onclick=async e=>{const s=H.stats(S.days,S.set.goal,tDay()),c=counts(),hands=Object.values(S.days).filter(d=>d.mode==='hand').length;
+ const text=['활짝웃기 요약',`심은 날 ${s.total}일 (손으로 ${hands}일)`,`하루라도 웃은 지난 주 ${s.weeks}주 중 목표 달성 ${s.hit}주 (목표 ${S.set.goal}일)`,`다음 날 ${yn(s.d1)}, 7일째 ${yn(s.d7)}, 30일째 ${yn(s.d30)}`,`쉼 ${s.rests}번 중 이틀 안에 복귀 ${s.back}번`,`카메라 허용 ${c.camOk||0}/${c.camAsk||0}, 완료 ${c.done||0}/${c.start||0}, 인식 실패 ${c.fail||0}`,`루틴 정함 ${S.set.anchor?'예':'아니요'}, 알림 넣음 ${c.remind?'예':'아니요'}, 그림 만듦 ${c.shot||0}번`,...(S.set.test?['점수 평균/최고: '+(Object.keys(S.days).sort().filter(k=>'avg'in S.days[k]).slice(-14).map(k=>S.days[k].avg+'/'+S.days[k].top).join(', ')||'없음')]:[])].join('\n');
+ try{await navigator.clipboard.writeText(text);e.target.textContent='복사했어요'}catch{e.target.textContent='복사하지 못했어요'}setTimeout(()=>e.target.textContent='요약 복사',2000)};
+let sure=0;$('wipe').onclick=async e=>{const b=e.target;if(!sure){sure=1;b.textContent='정말 지울까요? 되돌릴 수 없어요';setTimeout(()=>{sure=0;if(b.textContent.startsWith('정말'))b.textContent='기록 모두 지우기'},4000);return}
+ sure=0;b.disabled=true;try{await chain;if(store){const s=await store.get();for(const d of s.docs)await store.doc(d.id).delete()}S=blank();S.set.salt=dev;others={};keep();fields();idle();render();where();b.textContent=store&&synced?'모두 지웠어요':'이 기기 기록만 지웠어요'}catch(x){console.error(x);b.textContent='지우지 못했어요. 다시 눌러주세요'}b.disabled=false};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='today'&&(mode||stream)){release();idle()}
+ document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));for(const v of['today','garden','habit'])$('v-'+v).hidden=v!==b.dataset.v;if(b.dataset.v==='garden')shown=tDay().slice(0,7);render()});
+fields();idle();render();where();
+try{if(sessionStorage.getItem('ask')){mark(0);say('카메라를 허용했다면 시작을 한 번 더 눌러주세요')}}catch{}
+connect();
+}
+</script></body></html>
